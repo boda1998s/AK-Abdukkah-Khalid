@@ -187,6 +187,27 @@ li.done .chk{background:var(--ok);border-color:var(--ok);color:var(--ink)}
 .photo-row .av{width:76px;height:76px;border-radius:18px;font-size:28px}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 .sep{height:1px;background:var(--line);margin:18px 0}
+/* launcher + gym */
+.apps{display:grid;gap:14px;margin-top:22px}
+.app-tile{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 20px;min-height:112px}
+.app-tile:active{background:var(--panel2)}
+.app-tile .ai{width:64px;height:64px;border-radius:18px;background:var(--silver);color:var(--ink);display:grid;place-items:center;flex:none}
+.app-tile .ai .ic{width:34px;height:34px}
+.app-tile .an{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.12em}
+.app-tile .as{color:var(--muted);font-size:14px;margin-top:2px}
+.pick{font-family:var(--serif);letter-spacing:.28em;text-align:center;color:var(--muted);font-size:13px;margin:14px 0 0;text-transform:uppercase}
+.gnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}
+.gnav h2{font-family:var(--serif);font-size:18px;letter-spacing:.18em;margin:0;text-transform:uppercase;font-weight:600;text-align:center;flex:1}
+.cell.g{background:rgba(154,215,174,.16);border-color:var(--ok)}
+.cell.r{background:rgba(174,176,179,.10);border-style:dashed}
+.cell .tg{font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1}
+.cell.g .tg{color:var(--ok)}.cell.r .tg{color:var(--muted)}
+.gstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.gstats .v{font-family:var(--serif);font-weight:700;font-size:34px;line-height:1.1;margin-top:4px}
+.gstats .gy .v{color:var(--ok)}
+.paid{display:flex;align-items:center;gap:10px;margin-top:12px}
+.paid input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-size:18px;font-variant-numeric:tabular-nums}
+.choice.gy{color:var(--ok)}
 /* history */
 .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-height:68px}
 .mrow .mt1{font-weight:700}
@@ -288,6 +309,7 @@ const IC = {
   img: '<rect x="3.5" y="6" width="17" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8 6l1.5-2h5L16 6"/>',
   notes: '<path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/>', cash: '<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   chk2: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  dumb: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>', apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   print: '<path d="M7 9V4h10v5M7 17H5a1 1 0 01-1-1v-5a2 2 0 012-2h12a2 2 0 012 2v5a1 1 0 01-1 1h-2"/><path d="M7 14h10v6H7z"/>'
 };
 const ic = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -299,7 +321,7 @@ const avatar = c => { const p = safeImg(c.photo); return `<span class="av">${p ?
 
 /* ---------- storage ---------- */
 const KEY = "ak_media_tracker_v1";
-const defaults = () => ({ v: 1, pin: "1998", weekStart: 6, month: monthKey(new Date()), clients: [], cur: {}, sessions: [], timer: { running: false, startedAt: null }, archive: [], pending: null, manualClosed: null, updatedAt: 0, syncedRev: 0, cloudUid: null, photoSynced: {}, pnotes: [] });
+const defaults = () => ({ v: 1, pin: "1998", weekStart: 6, month: monthKey(new Date()), clients: [], cur: {}, sessions: [], timer: { running: false, startedAt: null }, archive: [], pending: null, manualClosed: null, updatedAt: 0, syncedRev: 0, cloudUid: null, photoSynced: {}, pnotes: [], gym: { days: {}, paid: {} } });
 function load() {
   try { const r = localStorage.getItem(KEY); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch (e) {}
   return defaults();
@@ -381,7 +403,7 @@ function checkMonth() {
 }
 
 /* ---------- UI state ---------- */
-const U = { reveal: false, revealT: null, locked: !sessionStorage.getItem("ak_unlocked"), screen: "home", cid: null, mk: null, sheet: null, inv: null, tmpPhoto: undefined, pinBuf: "", focus: null };
+const U = { reveal: false, revealT: null, locked: !sessionStorage.getItem("ak_unlocked"), screen: "launch", gm: monthKey(new Date()), cid: null, mk: null, sheet: null, inv: null, tmpPhoto: undefined, pinBuf: "", focus: null };
 
 /* ---------- renderers ---------- */
 function grandTotals() { return D.clients.reduce((a, c) => { const x = totalsOf(c); a.base += x.base; a.adds += x.adds; a.total += x.total; return a; }, { base: 0, adds: 0, total: 0 }); }
@@ -407,7 +429,7 @@ function homeHTML() {
   const sess = D.sessions.slice().reverse().slice(0, 10).map(s =>
     `<li><span>${dayShort(dayKey(new Date(s.start)))} · ${timeHM(s.start)} → ${timeHM(s.end)} · <b>${fmtHM(s.end - s.start)}</b></span><button class="xb" data-a="delSess" data-id="${s.id}" aria-label="Delete session">${ic("x")}</button></li>`).join("");
   return `<div class="wrap">
-  <div class="top"><button class="ib" data-a="history" aria-label="History">${ic("hist")}</button><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${ic("set")}</button><button class="ib" data-a="lock" aria-label="Lock">${ic("lock")}</button></div>
+  <div class="top"><button class="ib" data-a="launch" aria-label="All apps">${ic("apps")}</button><button class="ib" data-a="history" aria-label="History">${ic("hist")}</button><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${ic("set")}</button><button class="ib" data-a="lock" aria-label="Lock">${ic("lock")}</button></div>
   <div class="brand">${logoSvg("logo")}</div>
   <p class="month">${esc(monthLabel(D.month))}</p>
   ${FIREBASE_CONFIG ? `<button class="chip" id="syncChip" data-a="settings">${esc(STATUS_TXT[S.status] || "")}</button>` : ""}
@@ -419,6 +441,44 @@ function homeHTML() {
   <button class="card pn-card" data-a="pnotes"><span class="pn-ic">${ic("notes")}</span><div><div class="lbl">My notes</div><div class="pn-t" dir="auto">${D.pnotes.length ? esc(noteTitle(latestNote())) : "Write something just for you"}</div><div class="sub">${D.pnotes.length} note${D.pnotes.length === 1 ? "" : "s"} · private, never on invoices</div></div></button>
   <div class="sec-h"><h2>Clients</h2><button class="btn sm" data-a="addClient">${ic("plus")} Add client</button></div>
   <div class="grid">${tiles || `<button class="tile empty" data-a="addClient">${ic("plus")} Add your first client</button>`}</div>
+  </div>`;
+}
+const G = () => { if (!D.gym || typeof D.gym !== "object") D.gym = {}; if (!D.gym.days) D.gym.days = {}; if (!D.gym.paid) D.gym.paid = {}; return D.gym; };
+function gymCounts(mk) {
+  const dim = new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0).getDate(), days = G().days; let g = 0, r = 0;
+  for (let d = 1; d <= dim; d++) { const v = days[mk + "-" + pad(d)]; if (v === "g") g++; else if (v === "r") r++; }
+  return { g, r, un: dim - g - r, dim, paid: +G().paid[mk] || 0 };
+}
+function launchHTML() {
+  return `<div class="wrap">
+  <div class="top"><span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${ic("set")}</button><button class="ib" data-a="lock" aria-label="Lock">${ic("lock")}</button></div>
+  <div class="brand">${logoSvg("logo")}</div>
+  <p class="pick">Choose</p>
+  <div class="apps">
+    <button class="app-tile" data-a="openGym"><span class="ai">${ic("dumb")}</span><span><div class="an">AK-GYM</div><div class="as">Gym &amp; rest days · monthly invoice</div></span></button>
+    <button class="app-tile" data-a="openMedia"><span class="ai">${monoSvg("")}</span><span><div class="an">AK MEDIA</div><div class="as">Clients · notes · salary · timer</div></span></button>
+  </div></div>`;
+}
+function gymHTML() {
+  const mk = U.gm, [y, m] = mk.split("-").map(Number), c = gymCounts(mk), days = G().days, today = dayKey(new Date());
+  const first = new Date(y, m - 1, 1).getDay(), off = (first - D.weekStart + 7) % 7;
+  let h = '<div class="cal-h">' + Array.from({ length: 7 }, (_, i) => `<span>${WD[(D.weekStart + i) % 7]}</span>`).join("") + '</div><div class="cal">';
+  for (let i = 0; i < off; i++) h += '<span class="cell empty"></span>';
+  for (let d = 1; d <= c.dim; d++) {
+    const k = mk + "-" + pad(d), v = days[k];
+    h += `<button class="cell ${v === "g" ? "g" : v === "r" ? "r" : ""} ${k === today ? "today" : ""}" data-a="gday" data-day="${k}" aria-label="${esc(dayLabel(k))}${v === "g" ? ", gym" : v === "r" ? ", rest" : ""}"><span class="n">${d}</span><span class="tg">${v === "g" ? "GYM" : v === "r" ? "REST" : "&nbsp;"}</span></button>`;
+  }
+  h += "</div>";
+  return `<div class="wrap">
+  <div class="chead"><button class="ib" data-a="launch" aria-label="All apps">${ic("apps")}</button><span class="av">${ic("dumb")}</span><div class="nm">AK-GYM</div><button class="ib" data-a="lock" aria-label="Lock">${ic("lock")}</button></div>
+  <div class="gnav"><button class="ib" data-a="gprev" aria-label="Previous month">${ic("back")}</button><h2>${esc(monthLabel(mk))}</h2><button class="ib" data-a="gnext" aria-label="Next month" style="transform:scaleX(-1)">${ic("back")}</button></div>
+  ${h}
+  <div class="legend"><span><b style="color:var(--ok)">GYM</b> training day</span><span><b>REST</b> rest day</span></div>
+  <div class="gstats"><div class="card gy"><div class="lbl">GYM days</div><div class="v">${c.g}</div></div><div class="card"><div class="lbl">REST days</div><div class="v">${c.r}</div></div></div>
+  <section class="card" style="margin-top:12px"><div class="lbl">Paid this month (EGP)</div>
+  <div class="paid"><input id="gPaid" data-ch="gpaid" type="text" inputmode="decimal" dir="ltr" placeholder="e.g. 800" aria-label="Amount paid this month" value="${c.paid ? fmtN(c.paid).replace(/,/g, "") : ""}"></div>
+  <div class="sub" style="margin-top:8px">${c.g && c.paid ? "≈ " + fmt(c.paid / c.g) + " per gym day" : c.un ? c.un + " day" + (c.un === 1 ? "" : "s") + " not marked yet" : "All days marked"}</div>
+  <button class="btn mt wide" data-a="invGym">${ic("file")} Invoice</button></section>
   </div>`;
 }
 function calHTML(c) {
@@ -466,6 +526,13 @@ function monthHTML() {
 function sheetHTML() {
   const s = U.sheet; if (!s) return "";
   const head = (t, back) => `<div class="sh-h">${back ? `<button class="ib" data-a="${back}" aria-label="Back">${ic("back")}</button>` : ""}<h3>${t}</h3><button class="ib" data-a="close" aria-label="Close">${ic("x")}</button></div>`;
+  if (s.k === "gday") {
+    const v = G().days[s.day];
+    return `<div class="sheet">${head(esc(dayLabel(s.day)))}<div class="choices">
+    <button class="choice gy" data-a="gset" data-v="g" style="${v === "g" ? "border-color:var(--ok)" : ""}">${ic("dumb")}GYM<small>${v === "g" ? "selected" : "I trained"}</small></button>
+    <button class="choice" data-a="gset" data-v="r" style="${v === "r" ? "border-color:var(--silver)" : ""}">${ic("lock")}REST<small>${v === "r" ? "selected" : "day off"}</small></button></div>
+    ${v ? '<button class="btn ghost wide mt" data-a="gclear">Clear this day</button>' : ""}</div>`;
+  }
   if (s.k === "day") {
     const c = getClient(U.cid), x = cd(c.id), ns = x.notes[s.day] || [], ad = x.adds.filter(a => a.day === s.day);
     const left = ns.filter(n => !n.done).length;
@@ -543,8 +610,22 @@ function sheetHTML() {
 }
 
 /* invoice */
+function gymInvHTML() {
+  const I = U.inv, mk = I.mk, c = gymCounts(mk), days = G().days, list = t => Object.keys(days).filter(k => k.startsWith(mk) && days[k] === t).sort().map(k => String(+k.slice(8))).join(", ") || "—";
+  const no = "GYM-" + mk.replace("-", "");
+  const rows = `<tr><td>GYM days</td><td class="r">${c.g}</td></tr><tr><td>REST days</td><td class="r">${c.r}</td></tr><tr><td>Days not marked</td><td class="r">${c.un}</td></tr>`;
+  return `<div class="inv-bar"><button class="ib" data-a="closeInv" aria-label="Close">${ic("back")}</button><span style="flex:1"></span><button class="btn sm" id="pdfBtn" data-a="printInv">${ic("print")} <span id="pdfLbl">${pdfLabel()}</span></button></div>
+  <div class="doc"><div class="d-head">${monoSvg("d-logo")}<div class="d-title"><h1>GYM INVOICE</h1><p>No. ${esc(no)}</p></div></div>
+  <div class="d-meta"><div><small>Member</small><b>Abdullah Khalid</b></div><div><small>Period</small><b>${esc(monthLabel(mk))}</b></div><div><small>Issued</small><b>${dateFull(Date.now())}</b></div></div>
+  <table><thead><tr><th>Attendance</th><th class="r">Days</th></tr></thead><tbody>${rows}</tbody></table>
+  <h4>Gym days</h4><p style="margin:0 0 6px;font-size:14px">${esc(list("g"))}</p>
+  <h4>Rest days</h4><p style="margin:0 0 6px;font-size:14px">${esc(list("r"))}</p>
+  <table style="margin-top:22px"><tbody>${c.g && c.paid ? `<tr><td>Cost per gym day</td><td class="r">${fmt(c.paid / c.g)}</td></tr>` : ""}<tr class="tot"><td>Total paid</td><td class="r">${fmt(c.paid)}</td></tr></tbody></table>
+  <div class="d-foot">AK-GYM · Abdullah Khalid</div></div>`;
+}
 function invHTML() {
   const I = U.inv; if (!I) return "";
+  if (I.kind === "gym") return gymInvHTML();
   const live = I.src === "live";
   const snap = live ? snapshot(D.month) : D.archive[I.i0];
   if (!snap) return "";
@@ -596,8 +677,8 @@ function render() {
   const lock = $("#lock");
   lock.classList.toggle("on", U.locked);
   if (U.locked) { lock.innerHTML = lockHTML(); $("#app").innerHTML = ""; $("#sheet").classList.remove("on"); $("#inv").classList.remove("on"); document.body.classList.remove("nt-on"); document.body.classList.add("lock-scroll"); return; }
-  if (D.pending && !U.sheet && !U.inv) { U.sheet = { k: "closed", mk: D.pending }; }
-  const scr = { home: homeHTML, client: clientHTML, history: historyHTML, month: monthHTML, pnotes: pnotesHTML, pnote: pnoteHTML }[U.screen] || homeHTML;
+  if (D.pending && !U.sheet && !U.inv && U.screen !== "launch" && U.screen !== "gym") { U.sheet = { k: "closed", mk: D.pending }; }
+  const scr = { launch: launchHTML, gym: gymHTML, home: homeHTML, client: clientHTML, history: historyHTML, month: monthHTML, pnotes: pnotesHTML, pnote: pnoteHTML }[U.screen] || homeHTML;
   document.body.classList.toggle("nt-on", U.screen === "pnotes" || U.screen === "pnote");
   $("#app").innerHTML = scr();
   const sh = $("#sheet"), oldS = $(".sheet", sh), keepTop = oldS ? oldS.scrollTop : 0, prevK = sh.dataset.k;
@@ -792,6 +873,7 @@ let PDF = null;
 const pdfLabel = () => !PDF ? "Save as PDF" : PDF.busy ? "Preparing…" : "Share PDF";
 function setPdfBtn() { const l = $("#pdfLbl"), b = $("#pdfBtn"); if (l) l.textContent = pdfLabel(); if (b) b.disabled = !!(PDF && PDF.busy); }
 function invName() {
+  if (U.inv.kind === "gym") return "AK-GYM - Invoice - " + U.inv.mk;
   const I = U.inv, snap = I.src === "live" ? { month: D.month, clients: snapshot(D.month).clients } : D.archive[I.i0];
   const who = I.kind === "client" ? ((snap.clients[I.idx] || {}).name || "Client") : "All clients";
   return "AK Media - " + (I.kind === "client" ? "Invoice" : "Statement") + " - " + who + " - " + snap.month;
@@ -840,6 +922,7 @@ async function sharePdf() {
 function pdfAction() { if (PDF && PDF.busy) return; if (PDF && PDF.file) sharePdf(); else makePdf(); }
 function printInv() {
   const old = document.title, I = U.inv;
+  if (I.kind === "gym") { document.title = invName(); const b0 = () => { document.title = old; window.removeEventListener("afterprint", b0); }; window.addEventListener("afterprint", b0); window.print(); setTimeout(() => { document.title = old; }, 4000); return; }
   const snap = I.src === "live" ? { month: D.month, clients: snapshot(D.month).clients } : D.archive[I.i0];
   const who = I.kind === "client" ? (snap.clients[I.idx] || {}).name : "All clients";
   document.title = "AK Media - " + (I.kind === "client" ? "Invoice" : "Statement") + " - " + who + " - " + snap.month;
@@ -855,7 +938,15 @@ function onClick(e) {
   const el = e.target.closest("[data-a]"); if (!el) return;
   const a = el.dataset.a, ds = el.dataset;
   switch (a) {
-    case "lock": U.reveal = false; sessionStorage.removeItem("ak_unlocked"); U.locked = true; U.pinBuf = ""; U.screen = "home"; U.sheet = null; U.inv = null; break;
+    case "launch": U.screen = "launch"; break;
+    case "openGym": U.screen = "gym"; U.gm = monthKey(new Date()); break;
+    case "openMedia": U.screen = "home"; break;
+    case "gprev": case "gnext": { let [y, m] = U.gm.split("-").map(Number); m += a === "gnext" ? 1 : -1; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } U.gm = y + "-" + pad(m); break; }
+    case "gday": U.sheet = { k: "gday", day: ds.day }; break;
+    case "gset": { G().days[U.sheet.day] = ds.v; save(); U.sheet = null; break; }
+    case "gclear": { delete G().days[U.sheet.day]; save(); U.sheet = null; break; }
+    case "invGym": U.inv = { kind: "gym", mk: U.gm }; break;
+    case "lock": U.reveal = false; sessionStorage.removeItem("ak_unlocked"); U.locked = true; U.pinBuf = ""; U.screen = "launch"; U.sheet = null; U.inv = null; break;
     case "settings": U.sheet = { k: "settings" }; break;
     case "history": U.screen = "history"; break;
     case "back": U.screen = (U.screen === "month") ? "history" : "home"; break;
@@ -962,6 +1053,7 @@ async function onChange(e) {
     catch (err) { toast("Could not read that image"); }
   } else if (t.id === "impIn" && t.files[0]) doImport(t.files[0]);
   else if (t.dataset.ch === "base") { const c = getClient(U.cid); c.base = num(t.value); save(); render(); }
+  else if (t.dataset.ch === "gpaid") { G().paid[U.gm] = num(t.value); save(); render(); }
   else if (t.dataset.ch === "week") { D.weekStart = +t.value; save(); render(); }
   else if (t.id === "logT") { U.inv.log = t.checked; render(); }
 }
