@@ -20,7 +20,7 @@ header b{font-size:19px}header small{display:block;opacity:.8;font-size:12px}
 .pager{position:relative;background:var(--dark);border-radius:46px;padding:20px 20px 16px;box-shadow:0 10px 0 #0f0b0e,0 26px 36px #231c2240}
 .screen{background:#130f12;border-radius:26px;padding:14px 8px;text-align:center;color:#ffdadc;background-image:radial-gradient(#ffffff14 1px,transparent 1.5px);background-size:7px 7px}
 .screen small{font-size:13px;opacity:.75}
-#no{font:800 104px/1.05 ui-monospace,Consolas,monospace;text-shadow:0 0 18px #ff3b45}
+#no{font:800 104px/1.05 ui-monospace,Consolas,monospace;text-shadow:0 0 18px var(--brand)}
 .keys{display:flex;justify-content:center;gap:12px;margin-top:14px}.keys i{width:13px;height:13px;border-radius:50%;background:#4a3f47}
 .waves{position:absolute;inset:0;pointer-events:none}.waves i{position:absolute;inset:0;border-radius:52px;border:4px solid var(--brand);opacity:0}
 .ready .waves i{animation:wave 1.5s ease-out infinite}.ready .waves i:nth-child(2){animation-delay:.5s}.ready .waves i:nth-child(3){animation-delay:1s}
@@ -32,7 +32,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 .sub{text-align:center;color:var(--muted);margin-top:2px}
 .track{display:flex;align-items:center;margin:20px 8px 0}
 .track span{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 0 #0000001a}
-.track u{flex:1;height:8px;background:#e4dbcf}.track .d{background:var(--brand)}.track span.d{box-shadow:0 4px 0 #9e0f17}
+.track u{flex:1;height:8px;background:#e4dbcf}.track .d{background:var(--brand)}.track span.d{box-shadow:0 4px 0 color-mix(in srgb,var(--brand),#000 35%)}
 .ready .track span,.ready .track u{background:var(--brand)}
 .queue{display:flex;justify-content:center;gap:8px;margin-top:18px}
 .queue div{background:#fff;border-radius:14px;padding:8px 16px;text-align:center;font-weight:800;color:var(--muted)}.queue small{display:block;font-size:18px}
@@ -61,16 +61,16 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </style>
 </head>
 <body>
-<header><div><b>كافيه تجربة</b><small>المنصورة · نموذج</small></div><button id="sound" aria-label="تشغيل صوت التنبيه">🔕</button></header>
+<header><div><b>مطعم تجربة</b><small>بروست وكافيه · نموذج</small></div><button id="sound" aria-label="تشغيل صوت التنبيه">🔕</button></header>
 
 <div class="stage">
   <div class="waves"><i></i><i></i><i></i></div>
   <div class="pager"><div class="screen"><small>رقم طلبك</small><div id="no">47</div></div><div class="keys"><i></i><i></i><i></i></div></div>
 </div>
 
-<div aria-live="polite"><h1 id="title">بنحضّر قهوتك…</h1><div class="sub" id="eta">حوالي 4 دقايق</div></div>
-<div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d">☕</span><u></u><span>🔔</span></div>
-<div class="queue" aria-label="دورك"><div><small>45</small>قبلك</div><div><small>46</small>قبلك</div><div class="me"><small>★</small>إنت</div></div>
+<div aria-live="polite"><h1 id="title">بنحضّر طلبك…</h1><div class="sub" id="eta">حوالي 4 دقايق</div></div>
+<div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d">🍗</span><u></u><span>🔔</span></div>
+<div class="queue" aria-label="دورك"><div class="me"><small>★</small>إنت</div></div>
 
 <section class="card" id="rate">
   <div id="ask">عجبتك التجربة؟</div>
@@ -84,18 +84,25 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 
 <section class="card pass">
   <div class="row"><b>كارت الأختام</b><span>باقي 3 على الهدية</span></div>
-  <div class="stamps"><i class="f">☕</i><i class="f">☕</i><i class="f">☕</i><i></i><i></i><i>🎁</i></div>
+  <div class="stamps"><i class="f">🍗</i><i class="f">🍗</i><i class="f">🍗</i><i></i><i></i><i>🎁</i></div>
   <button class="wide" id="wallet">ضيف الكارت لمحفظة موبايلك</button>
 </section>
 
 <section class="card">
-  <div class="row"><b>تحلّي مع القهوة؟</b><span>من المنيو</span></div>
-  <div class="menu"><div><em>🍰</em>تشيز كيك<b>95 ج</b></div><div><em>🥐</em>كرواسون<b>45 ج</b></div><div><em>🍪</em>كوكيز<b>40 ج</b></div><div><em>🥛</em>لاتيه<b>75 ج</b></div></div>
+  <div class="row"><b>تزوّد حاجة على طلبك؟</b><span>من المنيو</span></div>
+  <div class="menu" id="menu"><div><em>🍗</em>قطعة بروست<b>60 ج</b></div><div><em>🍟</em>بطاطس<b>35 ج</b></div><div><em>🥗</em>كول سلو<b>25 ج</b></div><div><em>🧋</em>آيس كوفي<b>70 ج</b></div></div>
 </section>
 
 <div class="foot">AK PAGER<button id="demo">للتجربة: الطلب جهز</button></div>
 <div id="fx"></div>
 
+<script>
+(()=>{let b={};try{b=JSON.parse(localStorage.getItem("akp_brand"))||{}}catch(e){}
+if(b.color)document.documentElement.style.setProperty("--brand",b.color);
+if(b.name)document.querySelector("header b").textContent=b.name;
+if(b.logo){const i=new Image();i.src=b.logo;i.alt="";i.style.cssText="width:46px;height:46px;border-radius:14px;object-fit:cover;background:#fff;flex:none";const h=document.querySelector("header div");h.style.cssText="margin-inline-end:auto";h.before(i);}
+})();
+</script>
 <script>
 const $ = id => document.getElementById(id);
 let ctx, ringer, score = 0, ready = false;
@@ -123,12 +130,18 @@ $("demo").onclick = makeReady;
 // ربط تجريبي بشاشة الكاشير على نفس الجهاز
 const N = parseInt(new URLSearchParams(location.search).get("n"), 10) || 47;
 $("no").textContent = N; document.querySelector(".queue").setAttribute("aria-label", "دورك");
-const others = document.querySelectorAll(".queue div:not(.me) small"); others[0].textContent = N - 2; others[1].textContent = N - 1;
+// الطلبات اللي قبلك من الكاشير نفسه
+function queue() { try { const q = document.querySelector(".queue"), list = JSON.parse(localStorage.getItem("akp_demo"))?.orders || [], me = list.findIndex(x => x.n === N);
+  q.querySelectorAll("div:not(.me)").forEach(x => x.remove());
+  if (me > 0) list.slice(0, me).filter(x => !x.ready).slice(-3).forEach(x => { const d = document.createElement("div"), s = document.createElement("small"); s.textContent = x.n; d.append(s, "قبلك"); q.querySelector(".me").before(d); });
+} catch (e) {} }
+queue(); addEventListener("storage", queue);
+try { const m = JSON.parse(localStorage.getItem("akp_brand"))?.menu; if (m?.length) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); } catch (e) {}
 function sync() { try { const o = JSON.parse(localStorage.getItem("akp_demo"))?.orders.find(x => x.n === N); if (o?.ready) makeReady(); } catch (e) {} }
 addEventListener("storage", sync); setTimeout(sync, 800);
-document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا ☕"; $("eta").textContent="نشوفك قريب"; };
+document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا 🍗"; $("eta").textContent="نشوفك قريب"; };
 $("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
-[...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; });
+[...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
 </script>
 </body>
 </html>

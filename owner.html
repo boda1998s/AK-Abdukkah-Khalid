@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EC1924">
+<title>صاحب المطعم — AK PAGER</title>
+<style>
+:root{--brand:#EC1924;--dark:#231c22;--bg:#f6f1e8;--muted:#7d7178}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--dark);max-width:440px;margin:auto;padding:0 16px 40px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;font-weight:700}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px;padding:18px 18px 54px;background:var(--brand);color:#fff;border-radius:0 0 34px 34px}
+header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
+.dev{position:relative;margin-top:-34px;background:var(--dark);border-radius:36px;padding:14px;box-shadow:0 8px 0 #0f0b0e}
+.scr{background:#130f12 radial-gradient(#ffffff14 1px,transparent 1.5px);background-size:7px 7px;border-radius:24px;padding:10px;text-align:center;color:#ffdadc;font-size:13px}
+.scr b{display:block;font:800 72px/1.1 ui-monospace,Consolas,monospace;text-shadow:0 0 16px var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:24px;padding:16px;margin-top:14px;box-shadow:0 6px 0 #0000000f}
+.two .card{text-align:center;color:var(--muted);font-size:13px}.two b{display:block;font-size:30px;color:var(--dark)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.row span{color:var(--muted);font-size:12px}
+.rate{display:flex;align-items:center;gap:10px;margin-top:8px}.rate i{flex:1;height:12px;border-radius:9px;background:var(--bg);overflow:hidden}.rate u{display:block;height:100%;background:var(--brand)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--muted)}.bars i{display:block;background:var(--brand);border-radius:8px 8px 3px 3px;margin-bottom:4px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+input{font:inherit;width:100%;border:2px solid #e4dbcf;border-radius:14px;padding:10px;background:#fff;color:var(--dark)}
+input[type=color]{height:52px;padding:4px}
+.item{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:8px}
+#save{width:100%;padding:15px;margin-top:14px;background:var(--brand);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--brand),#000 35%)}
+</style>
+</head>
+<body>
+<header><div><b>مطعم تجربة</b><small>لوحة صاحب المطعم · نموذج</small></div></header>
+<div class="dev"><div class="scr">طلبات النهارده<b id="total">0</b></div></div>
+<div class="two">
+  <div class="card"><b id="now">0</b>بيتحضّر دلوقتي</div>
+  <div class="card"><b id="wait">0</b>مستني الاستلام</div>
+  <div class="card"><b id="sc">0</b>اتسلّم</div>
+  <div class="card"><b id="avg">—</b>متوسط التحضير</div>
+</div>
+<section class="card"><div class="row"><b>تقييم الزباين</b><span id="rn"></span></div><div id="rates"></div></section>
+<section class="card"><div class="row"><b>ساعات الزحمة</b><span>أرقام للتوضيح</span></div><div class="bars" id="bars"></div></section>
+<section class="card"><div class="row"><b>كروت الأختام</b><span>أرقام للتوضيح</span></div>
+  <div class="rate">زباين معاهم كارت<i></i><b>128</b></div><div class="rate">رجعوا تاني الشهر ده<i></i><b>54</b></div><div class="rate">هدايا اتصرفت<i></i><b>12</b></div></section>
+<form class="card" id="form">
+  <b>شكل المطعم والمنيو</b>
+  <label for="name">اسم المطعم</label><input id="name" maxlength="30">
+  <label for="color">اللون</label><input id="color" type="color">
+  <label for="logo">اللوجو</label><input id="logo" type="file" accept="image/*">
+  <label>المنيو (الاسم والسعر)</label><div id="items"></div>
+  <button id="save">حفظ</button>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+let B = read("akp_brand", {});
+const MENU = [["قطعة بروست", 60], ["بطاطس", 35], ["كول سلو", 25], ["آيس كوفي", 70]];
+function brand() {
+  document.documentElement.style.setProperty("--brand", B.color || "#EC1924");
+  document.querySelector("header b").textContent = B.name || "مطعم تجربة";
+}
+function draw() {
+  const S = read("akp_demo", { orders: [], served: 0, times: [] });
+  const ready = S.orders.filter(o => o.ready).length;
+  $("total").textContent = S.orders.length + S.served; $("now").textContent = S.orders.length - ready; $("wait").textContent = ready; $("sc").textContent = S.served;
+  $("avg").textContent = S.times.length ? Math.max(1, Math.round(S.times.reduce((a, b) => a + b) / S.times.length)) + " د" : "—";
+  const r = Object.values(read("akp_rate", {}));
+  $("rn").textContent = r.length + " تقييم";
+  $("rates").replaceChildren(...["🤩", "🙂", "😕"].map((face, i) => {
+    const c = r.filter(v => v === 2 - i).length, d = document.createElement("div"); d.className = "rate";
+    d.innerHTML = `${face}<i><u style="width:${r.length ? c / r.length * 100 : 0}%"></u></i><b>${c}</b>`; return d;
+  }));
+}
+$("bars").innerHTML = [["12", 30], ["2", 75], ["4", 45], ["6", 55], ["8", 100], ["10", 85]].map(([h, v]) => `<div><i style="height:${v * .85}px"></i>${h}</div>`).join("");
+$("name").value = B.name || "مطعم تجربة"; $("color").value = B.color || "#ec1924";
+MENU.forEach(([n, p], i) => { const d = document.createElement("div"); d.className = "item"; d.innerHTML = '<input aria-label="اسم الصنف" maxlength="24"><input aria-label="السعر" type="number" min="0">'; d.children[0].value = B.menu?.[i]?.name ?? n; d.children[1].value = B.menu?.[i]?.price ?? p; $("items").append(d); });
+$("logo").onchange = () => { const f = $("logo").files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128); B.logo = c.toDataURL("image/png"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); };
+$("form").onsubmit = e => { e.preventDefault(); B = { ...B, name: $("name").value.trim(), color: $("color").value, menu: [...$("items").children].map(d => ({ name: d.children[0].value.trim(), price: +d.children[1].value })) };
+  try { localStorage.setItem("akp_brand", JSON.stringify(B)); $("save").textContent = "اتحفظ ✓"; } catch (x) { $("save").textContent = "معرفتش أحفظ"; } brand(); };
+addEventListener("storage", draw); brand(); draw();
+</script>
+</body>
+</html>
