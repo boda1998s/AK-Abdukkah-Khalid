@@ -154,6 +154,11 @@ button.card{text-align:left;width:100%}
 #sheet.on{display:flex}
 .sheet{width:min(580px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#sheet{align-items:center}.sheet{border-radius:22px;border-bottom:1px solid var(--line)}}
+#sheet.full{background:var(--bg);align-items:stretch;justify-content:center}
+#sheet.full .sheet{width:min(720px,100%);max-height:none;height:100%;border:0;border-radius:0;background:var(--bg);padding-top:max(14px,env(safe-area-inset-top));overflow:auto;-webkit-overflow-scrolling:touch}
+@keyframes slin{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+.pop{animation:slin .22s ease-out}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
 .sh-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .sh-h h3{margin:0;font-size:19px;flex:1;min-width:0}
 .sh-h .ib{width:42px;height:42px;background:var(--panel2)}
@@ -681,6 +686,39 @@ function pinKey(k) {
   $("#lock").innerHTML = lockHTML();
 }
 
+/* ---------- phone back button / swipe-back ---------- */
+let navDepthNow = 0, navIgnore = 0;
+function navDepth() {
+  const base = { launch: 0, home: 1, gym: 1, pager: 1, client: 2, history: 2, pnotes: 2, month: 3, pnote: 3 }[U.screen];
+  return (base == null ? 1 : base) + (U.sheet ? 1 : 0) + (U.inv ? 1 : 0);
+}
+function navSync() {
+  if (U.locked) return;
+  const d = navDepth();
+  try {
+    if (d > navDepthNow) { for (let i = navDepthNow + 1; i <= d; i++) history.pushState({ d: i }, ""); }
+    else if (d < navDepthNow) { navIgnore = navDepthNow - d; history.go(d - navDepthNow); }
+  } catch (e) {}
+  navDepthNow = d;
+}
+function navBackOne() {
+  if (U.inv) { U.inv = null; return; }
+  if (U.sheet) { closeSheet(); return; }
+  if (U.screen === "pnote") { leaveNote(); U.screen = "pnotes"; return; }
+  if (U.screen === "month") { U.screen = "history"; return; }
+  if (U.screen === "client" || U.screen === "history" || U.screen === "pnotes") { U.screen = "home"; return; }
+  if (U.screen === "home" || U.screen === "gym" || U.screen === "pager") { U.screen = "launch"; return; }
+}
+window.addEventListener("popstate", e => {
+  if (navIgnore > 0) { navIgnore--; return; }
+  if (U.locked) { try { history.pushState({ d: navDepthNow }, ""); } catch (x) {} return; }
+  const target = (e.state && typeof e.state.d === "number") ? e.state.d : 0;
+  let n = 8; while (navDepth() > target && n-- > 0) navBackOne();
+  navDepthNow = navDepth();
+  render();
+});
+try { history.replaceState({ d: 0 }, ""); } catch (e) {}
+
 function render() {
   const lock = $("#lock");
   lock.classList.toggle("on", U.locked);
@@ -691,10 +729,12 @@ function render() {
   $("#app").innerHTML = scr();
   const sh = $("#sheet"), oldS = $(".sheet", sh), keepTop = oldS ? oldS.scrollTop : 0, prevK = sh.dataset.k;
   sh.innerHTML = sheetHTML(); sh.classList.toggle("on", !!U.sheet); sh.dataset.k = U.sheet ? U.sheet.k : "";
-  { const ns = $(".sheet", sh); if (ns && prevK === sh.dataset.k) ns.scrollTop = keepTop; }
+  sh.classList.toggle("full", !!U.sheet && U.sheet.k !== "gday" && U.sheet.k !== "closed");
+  { const ns = $(".sheet", sh); if (ns && prevK === sh.dataset.k) ns.scrollTop = keepTop; else if (ns) ns.classList.add("pop"); }
   if (PDF && PDF.key !== JSON.stringify(U.inv || null)) PDF = null;
   const inv = $("#inv"); inv.innerHTML = invHTML(); inv.classList.toggle("on", !!U.inv);
   document.body.classList.toggle("lock-scroll", !!(U.sheet || U.inv));
+  navSync();
   if (U.focus) { const e = $(U.focus); if (e) { e.focus(); try { const n = e.value.length; e.setSelectionRange(n, n); } catch (x) {} } U.focus = null; }
 }
 
