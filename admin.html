@@ -84,7 +84,7 @@ const save = () => { try { localStorage.setItem("akp_admin", JSON.stringify(L));
 const price = x => Math.round(PLANS[x.p][x.y ? 2 : 1] * (1 + (x.br - 1) / 2));
 const state = x => x.off ? "off" : x.due < Date.now() ? "late" : x.trial ? "trial" : "ok";
 let filter = "all";
-function liveOrders() { try { const S = JSON.parse(localStorage.getItem("akp_demo")); return S.orders.length + S.served; } catch (e) { return 0; } }
+function liveOrders() { try { const S = JSON.parse(localStorage.getItem("akp_live")); return S.orders.length + S.served; } catch (e) { return 0; } }
 const money = v => v.toLocaleString("en-US");
 function draw() {
   const paying = L.filter(x => !x.off && !x.trial), late = L.filter(x => state(x) === "late");

@@ -51,6 +51,7 @@ input[type=color]{height:52px;padding:4px}
   <label>المنيو (الاسم والسعر)</label><div id="items"></div>
   <button id="save">حفظ</button>
 </form>
+<script src="./lib/db.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -61,7 +62,7 @@ function brand() {
   document.querySelector("header b").textContent = B.name || "مطعم تجربة";
 }
 function draw() {
-  const S = read("akp_demo", { orders: [], served: 0, times: [] });
+  const S = read("akp_live", { orders: [], served: 0, times: [] });
   const ready = S.orders.filter(o => o.ready).length;
   $("total").textContent = S.orders.length + S.served; $("now").textContent = S.orders.length - ready; $("wait").textContent = ready; $("sc").textContent = S.served;
   $("avg").textContent = S.times.length ? Math.max(1, Math.round(S.times.reduce((a, b) => a + b) / S.times.length)) + " د" : "—";
@@ -78,7 +79,7 @@ MENU.forEach(([n, p], i) => { const d = document.createElement("div"); d.classNa
 $("logo").onchange = () => { const f = $("logo").files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128); B.logo = c.toDataURL("image/png"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); };
 $("form").onsubmit = e => { e.preventDefault(); B = { ...B, name: $("name").value.trim(), color: $("color").value, menu: [...$("items").children].map(d => ({ name: d.children[0].value.trim(), price: +d.children[1].value })) };
   try { localStorage.setItem("akp_brand", JSON.stringify(B)); $("save").textContent = "اتحفظ ✓"; } catch (x) { $("save").textContent = "معرفتش أحفظ"; } brand(); };
-addEventListener("storage", draw); brand(); draw();
+addEventListener("storage", draw); addEventListener("akp", draw); brand(); draw(); AKDB.start();
 </script>
 </body>
 </html>
