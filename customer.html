@@ -78,8 +78,8 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </section>
 
 <section class="card" id="game">
-  <div class="row"><b>صيد الحبوب</b><span>النقط: <b id="score">0</b></span></div>
-  <div id="field"><p>دوس على حبة البن قبل ما تهرب</p></div>
+  <div class="row"><b>صيد الكتكوت</b><span>النقط: <b id="score">0</b></span></div>
+  <div id="field"><p>دوس على الكتكوت قبل ما يهرب</p></div>
 </section>
 
 <section class="card pass">
@@ -106,9 +106,9 @@ function chime(){ [784,988,1319].forEach((f,i)=>tone(f,i*.16,.22)); if(navigator
 $("sound").onclick = () => { audio(); $("sound").textContent="🔔"; $("sound").classList.add("on"); tone(988); };
 
 
-const bean = document.createElement("button"); bean.textContent="🫘"; bean.setAttribute("aria-label","حبة بن"); $("field").append(bean);
+const bean = document.createElement("button"); bean.textContent="🐥"; bean.setAttribute("aria-label","كتكوت"); $("field").append(bean);
 function hop(){ bean.style.right = Math.random()*82+"%"; bean.style.top = Math.random()*60+"%"; }
-bean.onpointerdown = () => { audio(); document.querySelector("#field p").textContent=""; $("score").textContent = ++score; tone(500+score*30,0,.08); hop(); };
+bean.onpointerdown = () => { audio(); document.querySelector("#field p").textContent=""; $("score").textContent = ++score; tone(1400+score*30,0,.06); hop(); };
 hop(); const hopper = setInterval(hop, 1100);
 
 function makeReady() {
