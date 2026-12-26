@@ -57,6 +57,9 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 #fx{position:fixed;inset:0;pointer-events:none;z-index:9}
 #fx i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#hello{position:fixed;inset:0;z-index:8;background:#231c22dd;display:grid;place-items:center;padding:24px}
+#hello>div{background:#fff;border-radius:30px;padding:26px 20px;text-align:center;max-width:320px}#hello em{font-style:normal;font-size:56px;display:block}#hello b{font-size:20px;display:block}
+#go{width:100%;margin-top:18px;padding:17px;font-size:21px;font-weight:800;border-radius:20px;background:var(--brand);color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,7 +71,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
   <div class="pager"><div class="screen"><small>رقم طلبك</small><div id="no">47</div></div><div class="keys"><i></i><i></i><i></i></div></div>
 </div>
 
-<div aria-live="polite"><h1 id="title">بنحضّر طلبك…</h1><div class="sub" id="eta">دوس على 🔕 فوق علشان التنبيه يرن</div></div>
+<div aria-live="polite"><h1 id="title">بنحضّر طلبك…</h1><div class="sub" id="eta">سيب الصفحة مفتوحة علشان ترن</div></div>
 <div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d">🍗</span><u></u><span>🔔</span></div>
 <div class="queue" aria-label="دورك"><div class="me"><small>★</small>إنت</div></div>
 
@@ -95,6 +98,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 
 <div class="foot">AK PAGER<button id="demo">للتجربة: الطلب جهز</button></div>
 <div id="fx"></div>
+<div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><button id="go">تابع طلبي</button></div></div>
 
 <script>
 (()=>{let b={};try{b=JSON.parse(localStorage.getItem("akp_brand"))||{}}catch(e){}
@@ -110,8 +114,15 @@ let ctx, ringer, score = 0, ready = false;
 const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); };
 function tone(f, at = 0, len = .14){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+at;
   o.frequency.value=f; g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len); }
-function chime(){ [784,988,1319].forEach((f,i)=>tone(f,i*.16,.22)); if(navigator.vibrate) navigator.vibrate([200,80,200]); }
-$("sound").onclick = () => { audio(); $("sound").textContent="🔔"; $("sound").classList.add("on"); tone(988); };
+function chime(){ if(muted) return; [784,988,1319].forEach((f,i)=>tone(f,i*.16,.22)); if(navigator.vibrate) navigator.vibrate([200,80,200]); }
+// الجرس شغال من الأول؛ المتصفح بيسمح بالصوت بعد أول لمسة
+let muted = false;
+const bell = () => { $("sound").textContent = muted ? "🔕" : "🔔"; $("sound").classList.toggle("on", !muted); };
+const unlock = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio(); } catch (e) {} };
+bell();
+$("sound").onclick = () => { unlock(); muted = !muted; bell(); if (!muted) tone(988); };
+$("go").onclick = () => { unlock(); tone(988); $("hello").remove(); };
+addEventListener("pointerdown", unlock, { once: true });
 
 
 const bean = document.createElement("button"); bean.textContent="🐥"; bean.setAttribute("aria-label","كتكوت"); $("field").append(bean);
@@ -138,11 +149,12 @@ function queue() { try { const q = document.querySelector(".queue"), list = JSON
 } catch (e) {} }
 queue(); addEventListener("storage", queue);
 try { const m = JSON.parse(localStorage.getItem("akp_brand"))?.menu; if (m?.length) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); } catch (e) {}
-function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.ready) makeReady(); } catch (e) {} }
+let myId;
+function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); } catch (e) {} }
 addEventListener("storage", sync); addEventListener("akp", () => { sync(); queue(); }); AKDB.start();
 document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا 🍗"; $("eta").textContent="نشوفك قريب"; };
 $("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
-[...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
+[...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; if (myId) AKDB.rate(myId, [...$("faces").children].indexOf(b)).catch(() => $("ask").textContent = "معرفناش نبعت رأيك، جرّب تاني"); try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
 </script>
 </body>
 </html>
