@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EC1924">
+<title>الكاشير — AK PAGER</title>
+<style>
+:root{--brand:#EC1924;--dark:#231c22;--bg:#f6f1e8;--muted:#7d7178}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--dark);max-width:900px;margin:auto;padding:0 16px 120px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;font-weight:700}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px;padding:18px 18px 26px;background:var(--brand);color:#fff;border-radius:0 0 34px 34px}
+header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
+.stat{background:#fff;color:var(--muted);border-radius:16px;padding:8px 12px;text-align:center;font-size:12px}.stat b{display:block;font-size:20px;color:var(--dark)}
+h2{font-size:18px;margin:22px 4px 12px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;min-height:80px}
+.empty{color:var(--muted);font-size:14px;grid-column:1/-1;align-self:center;text-align:center;border:2px dashed #ddd3c6;border-radius:22px;padding:24px}
+.dev{position:relative;background:var(--dark);border-radius:30px;padding:12px;text-align:center;box-shadow:0 7px 0 #0f0b0e;animation:in .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes in{from{transform:translateY(-30px) scale(.8);opacity:0}}
+.scr{background:#130f12 radial-gradient(#ffffff14 1px,transparent 1.5px);background-size:7px 7px;border-radius:18px;padding:6px;color:#ffdadc}
+.scr b{display:block;font:800 52px/1.15 ui-monospace,Consolas,monospace;text-shadow:0 0 14px #ff3b45}
+.scr small{display:block;font-size:12px;opacity:.8}
+.dev.late .scr small{color:#ffc24d;opacity:1;font-weight:700}
+.dev.done .scr{background-color:var(--brand);color:#fff}.dev.done .scr b{text-shadow:none}
+.dev.done::after{content:"";position:absolute;inset:0;border-radius:30px;border:3px solid var(--brand);animation:wave 1.5s ease-out infinite;pointer-events:none}
+@keyframes wave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.15)}}
+.dev button{width:100%;padding:13px;margin-top:10px;background:var(--brand);color:#fff}
+.dev.done button{background:#fff;color:var(--dark)}
+.dev .qrb{background:none!important;color:#ffffffb3!important;margin-top:2px;padding:7px;font-weight:400;font-size:13px}
+#new{position:fixed;bottom:18px;inset-inline:16px;max-width:460px;margin:auto;padding:20px;font-size:20px;border-radius:22px;background:var(--brand);color:#fff;box-shadow:0 7px 0 #9e0f17,0 16px 30px #0003}
+dialog{margin:auto;border:0;border-radius:28px;padding:20px;width:290px;background:#fff;color:var(--dark);text-align:center}
+dialog[open]{animation:in .5s cubic-bezier(.3,1.5,.5,1)}
+dialog::backdrop{background:#231c22cc}
+#tn{font:800 64px/1.15 ui-monospace,Consolas,monospace;color:var(--brand)}
+#qr svg{width:220px;height:220px;display:block;margin:8px auto}
+.tear{border-top:2px dashed #ddd3c6;margin:10px 0}
+dialog a,dialog button{display:block;width:100%;padding:13px;margin-top:8px;border-radius:16px;background:var(--dark);color:#fff;text-decoration:none;font-weight:700}
+dialog button{background:var(--bg);color:var(--dark)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><b>كافيه تجربة</b><small>شاشة الكاشير · نموذج</small></div>
+  <div style="display:flex;gap:8px"><div class="stat"><b id="sc">0</b>اتسلّم</div><div class="stat"><b id="avg">—</b>متوسط التحضير</div></div>
+</header>
+<h2>☕ بيتحضّر</h2><div class="shelf" id="prep"></div>
+<h2>🔔 جاهز للاستلام</h2><div class="shelf" id="done"></div>
+<button id="new">＋ طلب جديد</button>
+<dialog id="ticket">
+  <div>رقم الطلب</div><div id="tn"></div><div class="tear"></div>
+  <div id="qr"></div>
+  <div>امسح الكود وتابع طلبك من موبايلك</div>
+  <a id="open" target="_blank" rel="opener">افتح شاشة الزبون</a>
+  <button id="close">تمام</button>
+</dialog>
+<script src="./lib/qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id), KEY = "akp_demo";
+let S = { next: 47, orders: [], served: 0, times: [] };
+const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const mins = t => Math.floor((Date.now() - t) / 60000);
+function cup(o){
+  const d = o.ready, el = document.createElement("div");
+  el.className = "dev" + (d ? " done" : mins(o.at) >= 6 ? " late" : "");
+  el.innerHTML = `<div class="scr"><b>${o.n}</b><small>${d ? "مستني الزبون" : "من " + mins(o.at) + " دقيقة"}</small></div><button>${d ? "اتسلّم ✓" : "جاهز 🔔"}</button><button class="qrb">عرض الكود</button>`;
+  const [go, q] = el.querySelectorAll("button");
+  go.onclick = () => { load(); const x = S.orders.find(v => v.n === o.n); if (!x) return;
+    if (d) { S.orders = S.orders.filter(v => v !== x); S.served++; } else { x.ready = Date.now(); S.times.push((x.ready - x.at) / 60000); }
+    save(); draw(); };
+  q.onclick = () => ticket(o.n);
+  return el;
+}
+function draw(){
+  for (const [id, ready, msg] of [["prep", false, "مفيش طلبات دلوقتي"], ["done", true, "الرف فاضي"]]) {
+    const list = S.orders.filter(o => !!o.ready === ready);
+    $(id).replaceChildren(...list.map(cup));
+    if (!list.length) $(id).innerHTML = `<div class="empty">${msg}</div>`;
+  }
+  $("sc").textContent = S.served;
+  $("avg").textContent = S.times.length ? Math.max(1, Math.round(S.times.reduce((a, b) => a + b) / S.times.length)) + " د" : "—";
+}
+function ticket(n){
+  const url = new URL("customer.html?n=" + n, location.href).href, q = qrcode(0, "M");
+  q.addData(url); q.make();
+  $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  $("tn").textContent = n; $("open").href = url; $("ticket").showModal();
+}
+$("new").onclick = () => { load(); const n = S.next++; S.orders.push({ n, at: Date.now() }); save(); draw(); ticket(n); };
+$("close").onclick = () => $("ticket").close();
+addEventListener("storage", () => { load(); draw(); });
+load(); draw(); setInterval(draw, 30000);
+</script>
+</body>
+</html>

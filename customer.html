@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EC1924">
+<title>طلبك — AK PAGER</title>
+<style>
+/* لون الكافيه: بيتغير لكل مكان */
+:root{--brand:#EC1924;--dark:#231c22;--bg:#f6f1e8;--muted:#7d7178}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--dark);max-width:440px;margin:auto;padding:0 16px 30px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;-webkit-tap-highlight-color:transparent}
+header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:16px 18px 54px;background:var(--brand);color:#fff;border-radius:0 0 34px 34px}
+header b{font-size:19px}header small{display:block;opacity:.8;font-size:12px}
+#sound{width:46px;height:46px;border-radius:50%;background:#ffffff2e;font-size:20px}#sound.on{background:#fff}
+.stage{position:relative;margin:-34px auto 0;width:270px;padding-top:6px}
+.pager{position:relative;background:var(--dark);border-radius:46px;padding:20px 20px 16px;box-shadow:0 10px 0 #0f0b0e,0 26px 36px #231c2240}
+.screen{background:#130f12;border-radius:26px;padding:14px 8px;text-align:center;color:#ffdadc;background-image:radial-gradient(#ffffff14 1px,transparent 1.5px);background-size:7px 7px}
+.screen small{font-size:13px;opacity:.75}
+#no{font:800 104px/1.05 ui-monospace,Consolas,monospace;text-shadow:0 0 18px #ff3b45}
+.keys{display:flex;justify-content:center;gap:12px;margin-top:14px}.keys i{width:13px;height:13px;border-radius:50%;background:#4a3f47}
+.waves{position:absolute;inset:0;pointer-events:none}.waves i{position:absolute;inset:0;border-radius:52px;border:4px solid var(--brand);opacity:0}
+.ready .waves i{animation:wave 1.5s ease-out infinite}.ready .waves i:nth-child(2){animation-delay:.5s}.ready .waves i:nth-child(3){animation-delay:1s}
+@keyframes wave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.4)}}
+.ready .pager{animation:buzz .9s infinite}
+@keyframes buzz{0%,55%,100%{transform:rotate(0)}5%,25%,45%{transform:rotate(-3.5deg)}15%,35%{transform:rotate(3.5deg)}}
+.ready .screen{background-color:var(--brand);color:#fff}.ready .keys i{background:#6fe0a8}
+h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{color:var(--brand);font-size:36px}
+.sub{text-align:center;color:var(--muted);margin-top:2px}
+.track{display:flex;align-items:center;margin:20px 8px 0}
+.track span{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 0 #0000001a}
+.track u{flex:1;height:8px;background:#e4dbcf}.track .d{background:var(--brand)}.track span.d{box-shadow:0 4px 0 #9e0f17}
+.ready .track span,.ready .track u{background:var(--brand)}
+.queue{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.queue div{background:#fff;border-radius:14px;padding:8px 16px;text-align:center;font-weight:800;color:var(--muted)}.queue small{display:block;font-size:18px}
+.queue .me{background:var(--dark);color:#fff;transform:rotate(-4deg)}
+.ready .queue,.ready #game{display:none}
+.card{background:#fff;border-radius:24px;padding:16px;margin-top:14px;box-shadow:0 6px 0 #0000000f}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.row span{color:var(--muted);font-size:13px}
+.pass{background:var(--dark);color:#fff;transform:rotate(-1.5deg)}.pass .row span{color:#ffffffa6}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed #ffffff4d;display:grid;place-items:center;font-style:normal;font-size:20px}
+.stamps i.f{border:0;background:var(--brand);transform:rotate(-12deg)}
+#field{position:relative;height:130px;border-radius:18px;background:var(--bg);overflow:hidden;touch-action:manipulation}
+#field button{position:absolute;font-size:30px;padding:8px;line-height:1}
+#field p{position:absolute;inset:auto 0 8px;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+.menu{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.menu div{flex:0 0 112px;background:var(--bg);border-radius:18px;padding:14px;text-align:center}
+.menu em{font-style:normal;font-size:36px;display:block}.menu b{display:block;color:var(--brand)}
+.wide{width:100%;border-radius:16px;padding:13px;font-weight:700;margin-top:14px;background:#fff;color:var(--dark)}
+#rate{display:none;text-align:center}.ready #rate{display:block}
+.faces button{font-size:42px;padding:6px 12px;filter:grayscale(1);transition:.2s}.faces button.on{filter:none;transform:scale(1.3)}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}.foot button{display:block;margin:10px auto;text-decoration:underline;color:var(--muted)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+#fx i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><b>كافيه تجربة</b><small>المنصورة · نموذج</small></div><button id="sound" aria-label="تشغيل صوت التنبيه">🔕</button></header>
+
+<div class="stage">
+  <div class="waves"><i></i><i></i><i></i></div>
+  <div class="pager"><div class="screen"><small>رقم طلبك</small><div id="no">47</div></div><div class="keys"><i></i><i></i><i></i></div></div>
+</div>
+
+<div aria-live="polite"><h1 id="title">بنحضّر قهوتك…</h1><div class="sub" id="eta">حوالي 4 دقايق</div></div>
+<div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d">☕</span><u></u><span>🔔</span></div>
+<div class="queue" aria-label="دورك"><div><small>45</small>قبلك</div><div><small>46</small>قبلك</div><div class="me"><small>★</small>إنت</div></div>
+
+<section class="card" id="rate">
+  <div id="ask">عجبتك التجربة؟</div>
+  <div class="faces" id="faces"><button aria-label="وحشة">😕</button><button aria-label="كويسة">🙂</button><button aria-label="ممتازة">🤩</button></div>
+</section>
+
+<section class="card" id="game">
+  <div class="row"><b>صيد الحبوب</b><span>النقط: <b id="score">0</b></span></div>
+  <div id="field"><p>دوس على حبة البن قبل ما تهرب</p></div>
+</section>
+
+<section class="card pass">
+  <div class="row"><b>كارت الأختام</b><span>باقي 3 على الهدية</span></div>
+  <div class="stamps"><i class="f">☕</i><i class="f">☕</i><i class="f">☕</i><i></i><i></i><i>🎁</i></div>
+  <button class="wide" id="wallet">ضيف الكارت لمحفظة موبايلك</button>
+</section>
+
+<section class="card">
+  <div class="row"><b>تحلّي مع القهوة؟</b><span>من المنيو</span></div>
+  <div class="menu"><div><em>🍰</em>تشيز كيك<b>95 ج</b></div><div><em>🥐</em>كرواسون<b>45 ج</b></div><div><em>🍪</em>كوكيز<b>40 ج</b></div><div><em>🥛</em>لاتيه<b>75 ج</b></div></div>
+</section>
+
+<div class="foot">AK PAGER<button id="demo">للتجربة: الطلب جهز</button></div>
+<div id="fx"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ctx, ringer, score = 0, ready = false;
+const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); };
+function tone(f, at = 0, len = .14){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+at;
+  o.frequency.value=f; g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len); }
+function chime(){ [784,988,1319].forEach((f,i)=>tone(f,i*.16,.22)); if(navigator.vibrate) navigator.vibrate([200,80,200]); }
+$("sound").onclick = () => { audio(); $("sound").textContent="🔔"; $("sound").classList.add("on"); tone(988); };
+
+
+const bean = document.createElement("button"); bean.textContent="🫘"; bean.setAttribute("aria-label","حبة بن"); $("field").append(bean);
+function hop(){ bean.style.right = Math.random()*82+"%"; bean.style.top = Math.random()*60+"%"; }
+bean.onpointerdown = () => { audio(); document.querySelector("#field p").textContent=""; $("score").textContent = ++score; tone(500+score*30,0,.08); hop(); };
+hop(); const hopper = setInterval(hop, 1100);
+
+function makeReady() {
+  if(ready) return; ready = true; audio(); clearInterval(hopper);
+   document.body.classList.add("ready");
+  $("title").textContent = "طلبك جاهز! 🎉"; $("eta").textContent = "دوس على البيجر لما تستلم";
+  chime(); ringer = setInterval(chime, 1800); scrollTo({top:0,behavior:"smooth"});
+  for(let i=0;i<90;i++){ const c=document.createElement("i"); c.style.cssText=`left:${Math.random()*100}%;background:${["#EC1924","#231c22","#f2b34c","#6fc3a0"][i%4]};animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.6}s`; $("fx").append(c); }
+  setTimeout(()=>$("fx").replaceChildren(), 4500);
+}
+$("demo").onclick = makeReady;
+// ربط تجريبي بشاشة الكاشير على نفس الجهاز
+const N = parseInt(new URLSearchParams(location.search).get("n"), 10) || 47;
+$("no").textContent = N; document.querySelector(".queue").setAttribute("aria-label", "دورك");
+const others = document.querySelectorAll(".queue div:not(.me) small"); others[0].textContent = N - 2; others[1].textContent = N - 1;
+function sync() { try { const o = JSON.parse(localStorage.getItem("akp_demo"))?.orders.find(x => x.n === N); if (o?.ready) makeReady(); } catch (e) {} }
+addEventListener("storage", sync); setTimeout(sync, 800);
+document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا ☕"; $("eta").textContent="نشوفك قريب"; };
+$("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
+[...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; });
+</script>
+</body>
+</html>
