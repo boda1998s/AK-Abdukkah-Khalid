@@ -22,7 +22,14 @@ const AKT = (() => {
   const rpc = async (fn, args) => req("/rest/v1/rpc/" + fn, args, await token());
   const open = (fn, args) => req("/rest/v1/rpc/" + fn, args);
   const push = async body => fetch(URL_ + "/functions/v1/akp-push", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + await token(), "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
-  return { login, signup, rpc, open, push, as: (s, fn, args) => req("/rest/v1/rpc/" + fn, args, s.token), use: put, logged: () => !!get(), logout: () => put(null) };
+  // تغيير باسورد الحساب الحالي: بنتأكد من القديم الأول
+  async function password(old, neu) {
+    const u = JSON.parse(atob((await token()).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email.split("@")[0];
+    await login(u, old);
+    const r = await fetch(URL_ + "/auth/v1/user", { method: "PUT", headers: { apikey: KEY, Authorization: "Bearer " + await token(), "Content-Type": "application/json" }, body: JSON.stringify({ password: neu }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.msg || d.message || "error"); }
+  }
+  return { password, login, signup, rpc, open, push, as: (s, fn, args) => req("/rest/v1/rpc/" + fn, args, s.token), use: put, logged: () => !!get(), logout: () => put(null) };
 })();
 
 (() => {
