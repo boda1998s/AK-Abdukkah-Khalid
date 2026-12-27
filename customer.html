@@ -72,7 +72,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </div>
 
 <div aria-live="polite"><h1 id="title">بنحضّر طلبك…</h1><div class="sub" id="eta">سيب الصفحة مفتوحة علشان ترن</div></div>
-<div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d">🍗</span><u></u><span>🔔</span></div>
+<div class="track" aria-hidden="true"><span class="d">🧾</span><u class="d"></u><span class="d" data-icon="icon">🍗</span><u></u><span>🔔</span></div>
 <div class="queue" aria-label="دورك"><div class="me"><small>★</small>إنت</div></div>
 
 <section class="card" id="rate">
@@ -87,7 +87,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 
 <section class="card pass">
   <div class="row"><b>كارت الأختام</b><span>باقي 3 على الهدية</span></div>
-  <div class="stamps"><i class="f">☕</i><i class="f">☕</i><i class="f">☕</i><i></i><i></i><i>🎁</i></div>
+  <div class="stamps"><i class="f" data-icon="stamp">☕</i><i class="f" data-icon="stamp">☕</i><i class="f" data-icon="stamp">☕</i><i></i><i></i><i>🎁</i></div>
   <button class="wide" id="wallet">ضيف الكارت لمحفظة موبايلك</button>
 </section>
 
@@ -100,13 +100,6 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 <div id="fx"></div>
 <div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><button id="go">تابع طلبي</button></div></div>
 
-<script>
-(()=>{let b={};try{b=JSON.parse(localStorage.getItem("akp_brand"))||{}}catch(e){}
-if(b.color)document.documentElement.style.setProperty("--brand",b.color);
-if(b.name)document.querySelector("header b").textContent=b.name;
-if(b.logo){const i=new Image();i.src=b.logo;i.alt="";i.style.cssText="width:46px;height:46px;border-radius:14px;object-fit:cover;background:#fff;flex:none";const h=document.querySelector("header div");h.style.cssText="margin-inline-end:auto";h.before(i);}
-})();
-</script>
 <script src="./lib/db.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -148,11 +141,11 @@ function queue() { try { const q = document.querySelector(".queue"), list = JSON
   if (me > 0) list.slice(0, me).filter(x => !x.ready).slice(-3).forEach(x => { const d = document.createElement("div"), s = document.createElement("small"); s.textContent = x.n; d.append(s, "قبلك"); q.querySelector(".me").before(d); });
 } catch (e) {} }
 queue(); addEventListener("storage", queue);
-try { const m = JSON.parse(localStorage.getItem("akp_brand"))?.menu; if (m?.length) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); } catch (e) {}
+addEventListener("akp-brand", e => { const m = e.detail.menu; if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); });
 let myId;
 function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); } catch (e) {} }
 addEventListener("storage", sync); addEventListener("akp", () => { sync(); queue(); }); AKDB.start();
-document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا 🍗"; $("eta").textContent="نشوفك قريب"; };
+document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا " + AKDB.icon(JSON.parse(localStorage.getItem("akp_brand") || "{}"), "icon"); $("eta").textContent="نشوفك قريب"; };
 $("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
 [...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; if (myId) AKDB.rate(myId, [...$("faces").children].indexOf(b)).catch(() => $("ask").textContent = "معرفناش نبعت رأيك، جرّب تاني"); try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
 </script>

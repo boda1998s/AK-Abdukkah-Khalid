@@ -52,7 +52,7 @@ dialog button{background:var(--bg);color:var(--dark)}
   <div style="display:flex;gap:8px"><div class="stat"><b id="sc">0</b>اتسلّم</div><div class="stat"><b id="avg">—</b>متوسط التحضير</div></div>
 </header>
 <div id="off" role="alert" hidden style="color:var(--brand);font-weight:700;text-align:center;margin-top:12px">مفيش اتصال بقاعدة البيانات</div>
-<h2>🍗 بيتحضّر</h2><div class="shelf" id="prep"></div>
+<h2><span data-icon="icon">🍗</span> بيتحضّر</h2><div class="shelf" id="prep"></div>
 <h2>🔔 جاهز للاستلام</h2><div class="shelf" id="done"></div>
 <button id="new">＋ طلب جديد</button>
 <dialog id="entry">
@@ -74,13 +74,6 @@ dialog button{background:var(--bg);color:var(--dark)}
 <script src="./lib/qrcode.js"></script>
 <script src="./lib/db.js"></script>
 
-<script>
-(()=>{let b={};try{b=JSON.parse(localStorage.getItem("akp_brand"))||{}}catch(e){}
-if(b.color)document.documentElement.style.setProperty("--brand",b.color);
-if(b.name)document.querySelector("header b").textContent=b.name;
-if(b.logo){const i=new Image();i.src=b.logo;i.alt="";i.style.cssText="width:46px;height:46px;border-radius:14px;object-fit:cover;background:#fff;flex:none";const h=document.querySelector("header div");h.style.cssText="margin-inline-end:auto";h.before(i);}
-})();
-</script>
 <script>
 const $ = id => document.getElementById(id), KEY = "akp_live";
 let S = { next: 47, orders: [], served: 0, times: [] };
