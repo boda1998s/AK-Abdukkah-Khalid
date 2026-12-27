@@ -60,7 +60,7 @@ input[type=color]{height:52px;padding:4px}
   <label>المنيو (الاسم والسعر)</label><div id="items"></div>
   <button id="save">حفظ</button>
 </form>
-<script src="./lib/db.js"></script>
+<script src="./lib/db.js"></script><script src="./pager/tenant.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>دخول المطاعم — AK PAGER</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@800&family=Readex+Pro:wght@400;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Readex Pro",system-ui,sans-serif;background:#ECEBE8;color:#17181a;max-width:520px;margin:auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:3px solid #17181a}header a{font:700 18px Cinzel,serif;color:inherit;text-decoration:none}
+h1,h2{font-family:"Baloo Bhaijaan 2",sans-serif;margin:18px 0 6px}
+.card{background:#fff;border:3px solid #17181a;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 5px 0 #17181a}
+label{display:block;font-size:13px;font-weight:600;margin-top:10px}input,select{width:100%;font:inherit;border:2px solid #17181a;border-radius:12px;padding:10px;margin-top:4px;background:#fff;color:inherit}
+button,.btn{display:block;width:100%;font:700 15px "Readex Pro",sans-serif;border:3px solid #17181a;border-radius:14px;padding:11px;margin-top:12px;background:#2ED3B7;color:#17181a;cursor:pointer;text-align:center;text-decoration:none}
+.alt{background:#fff}button:disabled{opacity:.5}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msg{color:#b3261e;font-weight:700;margin-top:10px;min-height:20px}small{color:#666}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;background:#D5F6F0;border-radius:20px;padding:3px 10px;white-space:nowrap}.tag.off{background:#f6d5d5}
+[hidden]{display:none!important}code{direction:ltr;unicode-bidi:embed;word-break:break-all;font-size:12px}
+</style>
+</head>
+<body>
+<header><a href="./">AK PAGER</a><button id="out" class="alt" style="width:auto;margin:0" hidden>خروج</button></header>
+<div id="view"></div><div id="msg" role="alert"></div>
+<script src="tenant.js"></script>
+<script>
+const $ = s => document.querySelector(s), view = $("#view");
+const PLANS = [["بيجر", 499, 4990], ["برو", 799, 7990], ["بيزنس", 1399, 13990]];
+const ERR = { bad_user: "اسم المستخدم حروف إنجليزي وأرقام بس (3 على الأقل)", "Invalid login credentials": "اسم المستخدم أو الباسورد غلط", "User already registered": "اسم المستخدم ده متاخد", confirm_on: "التسجيل لسه مش متفعّل", bad_name: "اكتب اسم المطعم", not_allowed: "مش مسموح" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const say = e => $("#msg").textContent = !e ? "" : ERR[e.message] || (/password/i.test(e.message) ? "الباسورد لازم 8 حروف على الأقل" : "حصلت مشكلة، جرّب تاني");
+const field = (n, label, type = "text", extra = "") => `<label>${label}<input name="${n}" type="${type}" required ${extra}></label>`;
+const userPass = field("u", "اسم المستخدم (إنجليزي)", "text", 'autocomplete="username" dir="ltr" autocapitalize="none"') + field("pw", "الباسورد (8 على الأقل)", "password", 'minlength="8" dir="ltr"');
+const placeFields = field("name", "اسم المطعم") + '<label>المدينة<input name="city"></label><label>الباقة<select name="plan">' + PLANS.map((p, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${p[0]} — ${p[1]} ج/شهر</option>`).join("") + "</select></label>";
+function form(f, run) { f.onsubmit = async e => { e.preventDefault(); say(); const b = f.querySelector("button"); b.disabled = true; try { await run(Object.fromEntries(new FormData(f)), f); } catch (x) { say(x); } b.disabled = false; }; }
+const status = p => p.blocked ? ["موقوف", 1] : p.paid_until && p.paid_until >= new Date().toISOString().slice(0, 10) ? ["مدفوع لحد " + p.paid_until, 0] : Date.parse(p.trial_ends) > Date.now() ? ["تجربة: باقي " + Math.ceil((Date.parse(p.trial_ends) - Date.now()) / 864e5) + " يوم", 0] : ["انتهى", 1];
+const tag = p => { const [t, off] = status(p); return `<span class="tag ${off ? "off" : ""}">${t}</span>`; };
+
+function guest() {
+  view.innerHTML = `<h1>دخول المطاعم</h1><form class="card" id="in">${userPass}<button>دخول</button></form>
+  <form class="card" id="up"><h2>مطعم جديد؟ جرّب 7 أيام ببلاش</h2>${placeFields}${userPass}<button>ابدأ التجربة</button></form>`;
+  form($("#in"), async d => { await AKT.login(d.u, d.pw); await route(); });
+  form($("#up"), async d => { AKT.use(await AKT.signup(d.u, d.pw)); await AKT.rpc("akp2_create_place", { p_name: d.name, p_city: d.city, p_plan: +d.plan }); await route(); });
+}
+function place(me) {
+  const p = me.place, q = "?p=" + p.code, link = (page, text, alt) => `<a class="btn ${alt ? "alt" : ""}" href="../${page}${q}">${text}</a>`;
+  const full = page => new URL("../" + page + q, location.href).href;
+  view.innerHTML = `<div class="row"><h1>${esc(p.name)}</h1>${tag(p)}</div>
+  <div class="card">${link("cashier.html", "شاشة الكاشير")}${me.role === "owner" ? link("owner.html", "لوحة صاحب المطعم", 1) : ""}${link("tv.html", "شاشة العرض", 1)}${link("customer.html", "صفحة الزبون و QR", 1)}
+  <label>لينك الزبون<br><code>${full("customer.html")}</code></label></div>` + (me.role === "owner" ? `<form class="card" id="cash"><h2>حساب للكاشير</h2><small>يدخل بيه على شاشة الكاشير بس</small>${userPass}<button>اعمل الحساب</button><div class="done"></div></form>` : "");
+  if (me.role === "owner") form($("#cash"), async (d, f) => { const s = await AKT.signup(d.u, d.pw); await AKT.as(s, "akp2_join", { p_key: p.join_key }); f.reset(); f.querySelector(".done").textContent = "الحساب اتعمل ✓"; });
+}
+async function admin() {
+  const list = await AKT.rpc("akp2_admin_list"), active = list.filter(p => p.active), paid = active.filter(p => status(p)[0].startsWith("مدفوع"));
+  view.innerHTML = `<h1>لوحتك الرئيسية</h1><div class="card"><div class="row"><span>المطاعم</span><b>${list.length}</b></div><div class="row"><span>شغالين</span><b>${active.length}</b></div><div class="row"><span>دخل الشهر من المدفوعين</span><b>${paid.reduce((s, p) => s + PLANS[p.plan][1], 0)} ج</b></div></div>
+  <div id="list">${list.map(p => `<div class="card" data-id="${p.id}"><div class="row"><b>${esc(p.name)}</b>${tag(p)}</div><small>${esc(p.city)} · ${PLANS[p.plan][0]} ${PLANS[p.plan][1]} ج · ${p.orders} طلب الشهر ده</small>
+  <div class="two"><button data-m="1">دفع شهر</button><button data-m="12">دفع سنة</button></div><button class="alt" data-b="${!p.blocked}">${p.blocked ? "شغّله تاني" : "وقّفه"}</button></div>`).join("") || '<div class="card">لسه مفيش مطاعم</div>'}</div>
+  <form class="card" id="add"><h2>ضيف مطعم</h2>${placeFields}${userPass}<button>ضيف (تجربة 7 أيام)</button></form>`;
+  $("#list").onclick = async e => { const b = e.target.closest("button"); if (!b) return;
+    if (!confirm(b.dataset.m ? "تأكيد تسجيل الدفع؟" : "تأكيد؟")) return; b.disabled = true;
+    try { await AKT.rpc("akp2_admin_set", { p_id: b.closest("[data-id]").dataset.id, p_plan: null, p_months: +b.dataset.m || 0, p_blocked: b.dataset.b ? b.dataset.b === "true" : null }); await admin(); } catch (x) { say(x); } };
+  form($("#add"), async d => { const s = await AKT.signup(d.u, d.pw); await AKT.as(s, "akp2_create_place", { p_name: d.name, p_city: d.city, p_plan: +d.plan }); await admin(); });
+}
+async function route() {
+  say(); $("#out").hidden = !AKT.logged();
+  if (!AKT.logged()) return guest();
+  try { const me = await AKT.rpc("akp2_me"); if (me.role === "admin") await admin(); else if (me.place) place(me); else { view.innerHTML = `<form class="card" id="new"><h2>بيانات مطعمك</h2>${placeFields}<button>ابدأ التجربة</button></form>`; form($("#new"), async d => { await AKT.rpc("akp2_create_place", { p_name: d.name, p_city: d.city, p_plan: +d.plan }); await route(); }); } }
+  catch (e) { if (!AKT.logged()) return guest(); view.innerHTML = '<div class="card">مفيش اتصال، حدّث الصفحة</div>'; }
+}
+$("#out").onclick = () => { AKT.logout(); route(); };
+route();
+</script>
+</body>
+</html>

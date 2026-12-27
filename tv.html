@@ -38,11 +38,11 @@ footer b{display:block;font-size:3.4vmin}footer span{opacity:.65;font-size:2.2vm
 <footer><div id="qr"></div><div><b>امسح الكود واكتب رقم طلبك 📱</b><span>هنرن على موبايلك أول ما يجهز</span></div></footer>
 <button id="start">▶ ابدأ العرض</button>
 <script src="./lib/qrcode.js"></script>
-<script src="./lib/db.js"></script>
+<script src="./lib/db.js"></script><script src="./pager/tenant.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let ctx, known = null;
-const q = qrcode(0, "M"); q.addData(new URL("customer.html", location.href).href); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+const q = qrcode(0, "M"); q.addData(AKDB.link?.("customer.html") || new URL("customer.html", location.href).href); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 function chime(){ if(!ctx) return; [784,988,1319].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.16; o.frequency.value=f; g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+.3); }); }
 $("start").onclick = () => { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); chime(); } catch (e) {} $("start").remove(); document.documentElement.requestFullscreen?.().catch(() => {}); navigator.wakeLock?.request("screen").catch(() => {}); };
 addEventListener("visibilitychange", () => { if (!document.hidden && !$("start")) navigator.wakeLock?.request("screen").catch(() => {}); });

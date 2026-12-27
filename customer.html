@@ -161,7 +161,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </div>
 <div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><form id="ask-n" hidden><label for="num">رقم طلبك كام؟</label><input id="num" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="من الريسيت"></form><button id="go">تابع طلبي</button></div></div>
 
-<script src="./lib/db.js"></script>
+<script src="./lib/db.js"></script><script src="./pager/tenant.js"></script>
 <script src="./lib/games.js"></script>
 <script src="./pager/live.js"></script>
 <script>
@@ -222,7 +222,7 @@ $("zero").onclick = () => $("count").textContent = count = 0;
 let cheered = false;
 $("msgs").append(...AKDB.CHEERS.map((m, i) => { const t = document.createElement("button"); t.textContent = m; t.onclick = async () => { if (cheered) return; cheered = true;
   try { await AKDB.cheer(i); $("sent").textContent = "وصلت للفريق ✓"; } catch (e) { cheered = false; $("sent").textContent = "معرفناش نبعت، جرّب تاني"; } }; return t; }));
-$("change").onclick = () => location.href = location.pathname;
+$("change").onclick = () => location.href = AKDB.link?.("customer.html") || location.pathname;
 document.querySelectorAll(".soc button").forEach(t => t.onclick = () => { const u = String(brand[t.dataset.s] || ""); if (u.startsWith("https://")) window.open(u, "_blank", "noopener"); else $("fmsg").textContent = "اللينك لسه ما اتضافش"; });
 idle(); board(); setInterval(board, 15000);
 
@@ -260,7 +260,7 @@ $("demo").onclick = makeReady;
 // الكود واحد للمكان كله: الزبون بيكتب رقمه (والرابط اللي فيه n لسه شغال)
 let N = parseInt(new URLSearchParams(location.search).get("n"), 10) || 0;
 $("no").textContent = N || "؟"; $("ask-n").hidden = !!N;
-function setOrder(n) { N = n; $("no").textContent = n; history.replaceState(null, "", "?n=" + n); queue(); sync(); AKDB.sync(); } document.querySelector(".queue").setAttribute("aria-label", "دورك");
+function setOrder(n) { N = n; $("no").textContent = n; { const u = new URL(location.href); u.searchParams.set("n", n); history.replaceState(null, "", u); } queue(); sync(); AKDB.sync(); } document.querySelector(".queue").setAttribute("aria-label", "دورك");
 // الطلبات اللي قبلك من الكاشير نفسه
 function queue() { if (DEMO) return; try { const q = document.querySelector(".queue"), list = JSON.parse(localStorage.getItem("akp_live"))?.orders || [], me = list.findIndex(x => x.n === N);
   q.querySelectorAll("div:not(.me)").forEach(x => x.remove());

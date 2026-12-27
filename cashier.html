@@ -88,7 +88,7 @@ dialog #print{background:var(--brand);color:#fff}
 </dialog>
 <div id="slip"></div>
 <script src="./lib/qrcode.js"></script>
-<script src="./lib/db.js"></script>
+<script src="./lib/db.js"></script><script src="./pager/tenant.js"></script>
 
 <script>
 const $ = id => document.getElementById(id), KEY = "akp_live";
@@ -116,7 +116,7 @@ function draw(){
   $("avg").textContent = S.times.length ? Math.max(1, Math.round(S.times.reduce((a, b) => a + b) / S.times.length)) + " د" : "—";
 }
 function ticket(){
-  const url = new URL("customer.html", location.href).href, q = qrcode(0, "M");
+  const url = AKDB.link?.("customer.html") || new URL("customer.html", location.href).href, q = qrcode(0, "M");
   q.addData(url); q.make();
   $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
   $("open").href = url; $("ticket").showModal();
