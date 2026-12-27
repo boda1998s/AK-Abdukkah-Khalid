@@ -29,6 +29,7 @@ input[type=color]{height:52px;padding:4px}
 .item{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:8px}
 #save{width:100%;padding:15px;margin-top:14px;background:var(--brand);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--brand),#000 35%)}
 .pick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.pick button{font-size:26px;padding:8px 0;background:var(--bg);border:3px solid transparent}.pick button[aria-pressed=true]{border-color:var(--brand);background:#fff}
+#types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#types button{padding:10px 2px;font-size:13px;background:var(--bg);border:3px solid transparent}#types button[aria-pressed=true]{border-color:var(--brand);background:#fff}
 </style>
 </head>
 <body>
@@ -47,6 +48,7 @@ input[type=color]{height:52px;padding:4px}
 <form class="card" id="form">
   <b>شكل المطعم والمنيو</b>
   <label for="name">اسم المطعم</label><input id="name" maxlength="30">
+  <label>نوع المطعم</label><div id="types"></div>
   <label>علامة التحضير</label><div class="pick" data-k="icon"></div>
   <label>علامة كارت الأختام</label><div class="pick" data-k="stamp"></div>
   <label for="color">اللون</label><input id="color" type="color">
@@ -59,7 +61,6 @@ input[type=color]{height:52px;padding:4px}
 const $ = id => document.getElementById(id);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 let B = read("akp_brand", {});
-const MENU = [["قطعة بروست", 60], ["بطاطس", 35], ["كول سلو", 25], ["آيس كوفي", 70]];
 function brand() {
   document.documentElement.style.setProperty("--brand", B.color || "#EC1924");
   document.querySelector("header b").textContent = B.name || "مطعم تجربة";
@@ -84,7 +85,9 @@ function bars(h) {
 let dirty = false;
 function fill() {
   $("name").value = B.name || "مطعم تجربة"; $("color").value = B.color || "#ec1924";
-  $("items").replaceChildren(...MENU.map(([n, p], i) => { const d = document.createElement("div"); d.className = "item"; d.innerHTML = '<input aria-label="اسم الصنف" maxlength="24"><input aria-label="السعر" type="number" min="0">'; d.children[0].value = B.menu?.[i]?.name ?? n; d.children[1].value = B.menu?.[i]?.price ?? p; return d; }));
+  $("items").replaceChildren(...AKDB.type(B).menu.map(([, n, p], i) => { const d = document.createElement("div"); d.className = "item"; d.innerHTML = '<input aria-label="اسم الصنف" maxlength="24"><input aria-label="السعر" type="number" min="0">'; d.children[0].value = B.menu?.[i]?.name ?? n; d.children[1].value = B.menu?.[i]?.price ?? p; return d; }));
+  $("types").replaceChildren(...Object.entries(AKDB.TYPES).map(([k, v]) => { const t = document.createElement("button"); t.type = "button"; t.textContent = v.icon + " " + v.label; t.setAttribute("aria-pressed", AKDB.type(B) === v);
+    t.onclick = () => { B = { ...B, name: $("name").value.trim(), color: $("color").value, type: k, icon: v.icon, stamp: v.stamp, menu: v.menu.map(([, name, price]) => ({ name, price })) }; dirty = true; fill(); $("save").textContent = "حفظ"; }; return t; }));
   document.querySelectorAll(".pick").forEach(box => box.replaceChildren(...AKDB.ICONS.map(ic => { const t = document.createElement("button"); t.type = "button"; t.textContent = ic; t.setAttribute("aria-pressed", AKDB.icon(B, box.dataset.k) === ic);
     t.onclick = () => { B[box.dataset.k] = ic; dirty = true; [...box.children].forEach(x => x.setAttribute("aria-pressed", x === t)); $("save").textContent = "حفظ"; }; return t; })));
 }

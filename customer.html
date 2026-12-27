@@ -64,7 +64,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </style>
 </head>
 <body>
-<header><div><b>مطعم تجربة</b><small>بروست وكافيه · نموذج</small></div><button id="sound" aria-label="تشغيل صوت التنبيه">🔕</button></header>
+<header><div><b>مطعم تجربة</b><small id="sub">بروست وكافيه · نموذج</small></div><button id="sound" aria-label="تشغيل صوت التنبيه">🔕</button></header>
 
 <div class="stage">
   <div class="waves"><i></i><i></i><i></i></div>
@@ -81,8 +81,8 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 </section>
 
 <section class="card" id="game">
-  <div class="row"><b>صيد الكتكوت</b><span>النقط: <b id="score">0</b></span></div>
-  <div id="field"><p>دوس على الكتكوت قبل ما يهرب</p></div>
+  <div class="row"><b id="gtitle">صيد الكتكوت</b><span>النقط: <b id="score">0</b></span></div>
+  <div id="field"><p id="ghint">دوس على الكتكوت قبل ما يهرب</p></div>
 </section>
 
 <section class="card pass">
@@ -120,7 +120,7 @@ addEventListener("pointerdown", unlock, { once: true });
 
 const bean = document.createElement("button"); bean.textContent="🐥"; bean.setAttribute("aria-label","كتكوت"); $("field").append(bean);
 function hop(){ bean.style.right = Math.random()*82+"%"; bean.style.top = Math.random()*60+"%"; }
-bean.onpointerdown = () => { audio(); document.querySelector("#field p").textContent=""; $("score").textContent = ++score; tone(1400+score*30,0,.06); hop(); };
+bean.onpointerdown = () => { audio(); $("ghint").hidden = true; $("score").textContent = ++score; tone(1400+score*30,0,.06); hop(); };
 hop(); const hopper = setInterval(hop, 1100);
 
 function makeReady() {
@@ -141,7 +141,10 @@ function queue() { try { const q = document.querySelector(".queue"), list = JSON
   if (me > 0) list.slice(0, me).filter(x => !x.ready).slice(-3).forEach(x => { const d = document.createElement("div"), s = document.createElement("small"); s.textContent = x.n; d.append(s, "قبلك"); q.querySelector(".me").before(d); });
 } catch (e) {} }
 queue(); addEventListener("storage", queue);
-addEventListener("akp-brand", e => { const m = e.detail.menu; if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); });
+addEventListener("akp-brand", e => { const t = AKDB.type(e.detail), m = e.detail.menu;
+  $("sub").textContent = t.label + " · نموذج";
+  bean.textContent = t.game; bean.setAttribute("aria-label", t.title); $("gtitle").textContent = t.title; $("ghint").textContent = t.hint;
+  if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => c.querySelector("em").textContent = t.menu[i][0]); if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); });
 let myId;
 function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); } catch (e) {} }
 addEventListener("storage", sync); addEventListener("akp", () => { sync(); queue(); }); AKDB.start();
