@@ -38,7 +38,7 @@ const AKT = (() => {
   // ذاكرة منفصلة لكل مطعم على نفس الجهاز
   for (const s of [Storage.prototype]) { const g = s.getItem, w = s.setItem, k = x => /^akp_(live|brand|rate|ack)/.test(x) ? x + "@" + code : x;
     s.getItem = function (x) { return g.call(this, k(x)); }; s.setItem = function (x, v) { return w.call(this, k(x), v); }; }
-  const staff = /(cashier|owner)\.html$/.test(location.pathname);
+  const staff = /(cashier|owner)(\.html)?$/.test(location.pathname);
   if (staff && !AKT.logged()) location.replace("./pager/app.html");
   let settings = {};
   const brand = (name, s) => { settings = { ...s, name: s?.name || name }; try { localStorage.setItem("akp_brand", JSON.stringify(settings)); } catch (e) {} AKDB.apply(); };
@@ -56,13 +56,13 @@ const AKT = (() => {
     } catch (e) { if (staff && !AKT.logged()) location.replace("./pager/app.html"); dispatchEvent(new CustomEvent("akp-offline")); }
   }
   async function start() {
-    if (staff) { try { const me = await AKT.rpc("akp2_me"); if (me.place?.code !== code || (me.role !== "owner" && /owner\.html$/.test(location.pathname))) return location.replace("./pager/app.html"); brand(me.place.name, me.place.settings); } catch (e) {} }
+    if (staff) { try { const me = await AKT.rpc("akp2_me"); if (me.place?.code !== code || (me.role !== "owner" && /owner(\.html)?$/.test(location.pathname))) return location.replace("./pager/app.html"); brand(me.place.name, me.place.settings); } catch (e) {} }
     else AKDB.apply();
-    if (/cashier\.html$/.test(location.pathname)) AKT.push().catch(() => {});
+    if (/cashier(\.html)?$/.test(location.pathname)) AKT.push().catch(() => {});
     sync(); setInterval(sync, 3000); addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   }
   // إشعارات الزبون: بيتطلب الإذن لما يدوس «تابع طلبي»
-  if (/customer\.html$/.test(location.pathname) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window) {
+  if (/customer(\.html)?$/.test(location.pathname) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window) {
     let sent = 0, busy = false;
     const bytes = k => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
     async function subscribe() {
