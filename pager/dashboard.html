@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AK PAGER — لوحة التحكم التجريبية</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--t:#2ED3B7;--td:#0C6B5C;--ink:#17181a}
+*{box-sizing:border-box;margin:0}body{font-family:"Readex Pro",system-ui,sans-serif;background:#ECEBE8;color:var(--ink);line-height:1.6;padding:0 14px 30px}[hidden]{display:none!important}
+h1,h2,strong{font-family:"Baloo Bhaijaan 2","Readex Pro",sans-serif}main{max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0}header h1{font-size:22px;line-height:1.3}header a{color:var(--ink);font-weight:700;font-size:13px}
+.note{background:#D5F6F0;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:13px;text-align:center}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+button{font:600 13px "Readex Pro",sans-serif;cursor:pointer;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 4px;box-shadow:0 4px 0 var(--ink)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+[aria-pressed=true]{background:var(--t)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:16px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.kpis .card{margin:0;text-align:center}.kpis strong{display:block;font-size:34px;line-height:1.3;color:var(--td)}.kpis{margin-bottom:18px}
+h2{font-size:21px;margin-bottom:10px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:170px;direction:ltr;padding-top:10px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:10px}.chart i{display:block;background:var(--t);box-shadow:6px -5px 0 var(--td);border-radius:3px 3px 0 0;animation:grow .7s backwards;transform-origin:bottom}@keyframes grow{from{transform:scaleY(0)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #0002;padding:10px 0}.row b{font-size:20px;min-width:48px}.row span{flex:1;font-size:13px}.row button{padding:6px 12px}
+.rate{display:flex;align-items:center;gap:10px;margin:8px 0}.rate div{flex:1;height:18px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}.rate i{display:block;height:100%;background:var(--t)}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}input{width:100%;font:inherit;border:3px solid var(--ink);border-radius:12px;padding:8px 10px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%}.sw [aria-pressed=true]{outline:3px solid var(--t);outline-offset:4px}.ic button{font-size:22px;width:52px}
+.ph{width:236px;margin:6px auto;border-radius:38px;padding:8px;background:linear-gradient(135deg,#4a4d51,#0d0e0f 30%,#2b2d30);box-shadow:14px 18px 30px #0005;transform:perspective(900px) rotateY(-9deg)}
+.ph div{width:220px;height:430px;overflow:hidden;border-radius:30px;background:#ECEBE8}.ph iframe{width:366px;height:716px;border:0;transform:scale(.6011);transform-origin:top right;margin-left:-146px;display:block}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<header><h1>📊 لوحة مطعم تجربة</h1><a href="./">← رجوع للموقع</a></header>
+<p class="note">لوحة تجريبية: الأرقام للعرض بس، ومفيش حاجة بتتحفظ.</p>
+<nav id="tabs"><button data-t="home">الملخص</button><button data-t="orders">الطلبات</button><button data-t="rates">التقييمات</button><button data-t="look">شكل مكانك</button></nav>
+<section id="home">
+  <div class="kpis"><div class="card">طلبات النهارده<strong id="k1"></strong></div><div class="card">مستنيين دلوقتي<strong id="k2"></strong></div><div class="card">متوسط التجهيز<strong>8 د</strong></div><div class="card">تابعوا بالموبايل<strong>74%</strong></div></div>
+  <div class="card"><h2>الزحمة ساعة بساعة</h2><div class="chart" id="chart"></div></div>
+</section>
+<section id="orders" hidden><div class="card"><h2>طلبات دلوقتي</h2><button id="add">+ طلب جديد</button><div id="list" style="margin-top:12px"></div></div></section>
+<section id="rates" hidden><div class="card"><h2>رأي الزباين</h2>
+  <div class="rate">😍<div><i style="width:78%"></i></div>78%</div><div class="rate">🙂<div><i style="width:17%"></i></div>17%</div><div class="rate">😕<div><i style="width:5%"></i></div>5%</div></div></section>
+<section id="look" hidden><div class="card">
+  <label for="nm">اسم المكان</label><input id="nm" maxlength="30" value="مطعم تجربة">
+  <label for="pz">جايزة أعلى نقط</label><input id="pz" maxlength="30" value="مشروب هدية">
+  <label>اللون</label><div class="sw" id="colors"></div><label>الأيقونة</label><div class="sw ic" id="icons"></div></div>
+  <div class="ph"><div><iframe id="prev" title="معاينة صفحة الزبون"></iframe></div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), el = (t, x) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; return e; };
+const press = (box, b) => [...box.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+let orders = [{ n: 214, s: 0 }, { n: 215, s: 0 }, { n: 213, s: 1 }], total = 63, next = 216;
+function draw() {
+  $("k1").textContent = total; $("k2").textContent = orders.filter(o => !o.s).length;
+  $("list").replaceChildren(...(orders.length ? orders.map(o => { const r = el("div"); r.className = "row"; const b = el("button", o.s ? "اتسلّم" : "جاهز 🔔"); b.onclick = () => { if (o.s) orders = orders.filter(x => x !== o); else o.s = 1; draw(); }; r.append(el("b", o.n), el("span", o.s ? "جاهز ومستني الاستلام" : "بيتحضّر"), b); return r; }) : [el("p", "مفيش طلبات دلوقتي")]));
+}
+$("add").onclick = () => { orders.push({ n: next++, s: 0 }); total++; draw(); };
+[8, 12, 18, 31, 44, 29, 17, 24, 38, 52, 40, 21].forEach((v, i) => { const d = el("div"), bar = el("i"); bar.style.height = v / 52 * 80 + "%"; bar.style.animationDelay = i * .04 + "s"; d.append(el("span", v), bar, el("span", (11 + i - 1) % 12 + 1)); $("chart").append(d); });
+let color = "2ED3B7", icon = "🍗", wait;
+const preview = () => { clearTimeout(wait); wait = setTimeout(() => $("prev").src = "demo.html?" + new URLSearchParams({ embed: 1, name: $("nm").value, prize: $("pz").value, color, icon }), 300); };
+["2ED3B7", "EC1924", "7A1831", "FF7A1A", "2F6BFF", "17181A"].forEach((c, i) => { const b = el("button"); b.style.background = "#" + c; b.setAttribute("aria-label", "لون " + c); b.setAttribute("aria-pressed", !i); b.onclick = () => { color = c; press($("colors"), b); preview(); }; $("colors").append(b); });
+["🍗", "☕", "🍕", "🍔", "🧇"].forEach((c, i) => { const b = el("button", c); b.setAttribute("aria-pressed", !i); b.onclick = () => { icon = c; press($("icons"), b); preview(); }; $("icons").append(b); });
+$("nm").oninput = $("pz").oninput = preview;
+[...$("tabs").children].forEach(b => b.onclick = () => { press($("tabs"), b); ["home", "orders", "rates", "look"].forEach(t => $(t).hidden = t !== b.dataset.t); if (b.dataset.t === "look" && !$("prev").src) preview(); });
+$("tabs").children[0].click(); draw();
+</script>
+</body>
+</html>

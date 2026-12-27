@@ -124,6 +124,28 @@ footer{padding-bottom:90px}
 @keyframes up{from{opacity:0}to{opacity:1}}
 @media(min-width:900px){.float{transform:scale(.72);right:20px}}
 [data-theme=dark] .orb{background:#17181a;border-color:#0C6B5C}
+/* موبايل حقيقي + 3D */
+.demo{min-height:520px;perspective:1100px}
+.phone{width:236px;padding:8px;transform:rotateY(var(--ry,-9deg)) rotateX(var(--rx,4deg));transition:transform .25s;box-shadow:14px 18px 30px #0005,inset 0 0 0 2px #777;background:linear-gradient(135deg,#4a4d51,#0d0e0f 30%,#2b2d30)}
+.sb{border-radius:34px 34px 0 0}.screen{width:216px;height:440px;overflow:hidden;background:var(--paper);border-radius:0 0 32px 32px}
+.screen iframe{width:360px;height:734px;border:0;transform:scale(.6);transform-origin:top right;display:block;margin-left:-144px;direction:rtl}
+.bar2{margin:-9px auto 3px;position:relative;width:80px}
+.ringing{animation:ring .7s infinite}
+.pm{width:132px;padding:20px 8px 12px}.cst{font-weight:700;margin:0 0 4px!important}.two{display:flex;gap:4px;margin-top:8px}.two button{flex:1;font:600 11px "Readex Pro",sans-serif;padding:7px 2px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:#17181a;cursor:pointer}
+#cheer{color:#0C6B5C;font-weight:700}
+.qr{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}.qr>div:last-child{flex:1;min-width:220px}.qr h2{font-size:28px}.qr h2::after{display:none}.qr .btn{margin-top:12px}
+#qr{width:180px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px;flex:none}#qr svg{display:block;width:100%}#linked{font-weight:700;color:#0C6B5C}
+.sub{text-align:center;color:var(--mute);margin:-16px 0 22px}
+.rail{display:flex;gap:14px;overflow-x:auto;padding:8px 4px 20px;scroll-snap-type:x mandatory;perspective:900px}.rail .card{flex:0 0 160px;scroll-snap-align:center;text-align:center}.rail em{font-size:54px!important;filter:drop-shadow(0 10px 6px #0004)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.tiles .card{padding:16px}.tiles .card b{font-size:19px}.tiles p,.rail p{font-size:13px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;align-items:center}.checks{list-style:none;padding:0}.checks li{padding:8px 0;font-weight:600}.checks li::before{content:"✓";color:#0C6B5C;font-weight:800;margin-inline-end:10px}
+.lab{display:flex;justify-content:space-between;align-items:center}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}.kpis div{border:2px solid var(--ink);border-radius:12px;padding:6px}.kpis small{display:block;font-size:11px}.kpis strong{font-size:18px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;padding:0 8px}.bars i{flex:1;height:var(--h);background:#2ED3B7;border-radius:4px 4px 0 0;box-shadow:5px -4px 0 #0C6B5C}
+.card{transform-style:preserve-3d;transition:transform .5s,opacity .5s}
+.pre3d{opacity:0;transform:perspective(800px) rotateX(24deg) translateY(30px)}.pre3d.in3d{opacity:1;transform:none}
+section .card.in3d:hover{transform:perspective(800px) rotateX(6deg) rotateY(-7deg) translateY(-6px)}
+footer{padding:12px 0!important;padding-bottom:78px!important;font-size:12px}footer .w{display:flex;justify-content:center;align-items:center;gap:12px}footer .brand{margin:0;font-size:13px}footer .brand img{width:24px;height:24px;border-radius:7px}
+[data-theme=dark] #qr{background:#fff}[data-theme=dark] #cheer{color:#2ED3B7}
 </style>
 </head>
 <body>
@@ -137,19 +159,22 @@ footer{padding-bottom:90px}
     <a class="btn" href="#try">جرّبها دلوقتي</a> <a class="btn o" href="#plans">الأسعار</a>
     <div class="demo" id="try"><div class="dock" id="dock">
       <button type="button" class="x" id="x" aria-label="إغلاق">✕</button>
-      <div class="phone" id="phone"><div class="in">
+      <div class="phone" id="phone">
         <div class="sb"><span>9:41</span><i class="isl"></i><span class="bat"></span></div>
-        <div class="hd">مطعم تجربة</div>
-        <div class="lcd" id="lcd"></div>
-        <div class="orb">🍗</div>
-        <h3 id="st" aria-live="polite">بنحضّر طلبك…</h3><small>سيب الصفحة مفتوحة علشان ترن</small>
-        <div class="stp"><span class="on">اتسجّل</span><span class="on" id="s2">بيتحضّر</span><span id="s3">جاهز</span></div>
+        <div class="screen"><iframe id="app" title="تجربة صفحة الزبون" src="demo.html?embed=1"></iframe></div>
         <div class="bar2"></div>
-      </div></div>
-      <div class="pm"><small style="margin:0">شاشة الكاشير</small><h3>57</h3><button class="btn" id="ready">جاهز 🔔</button><small id="hint">دوس «جاهز» وبص على الموبايل</small></div>
+      </div>
+      <div class="pm"><small style="margin:0">شاشة الكاشير</small><h3 id="num">57</h3><small class="cst" id="cst">بيتحضّر</small><button class="btn" id="ready">جاهز 🔔</button><div class="two"><button type="button" id="done">اتسلّم</button><button type="button" id="next">طلب جديد</button></div><small id="hint">دوس «جاهز» وبص على الموبايل</small><small id="cheer"></small></div>
+    </div></div>
     </div></div>
   </div>
 </div></div>
+
+<section id="real"><div class="w" style="max-width:720px"><div class="card qr">
+  <div id="qr" aria-label="كود التجربة"></div>
+  <div><h2>جرّبه على موبايلك الحقيقي</h2><p>امسح الكود بالكاميرا ودوس «تابع طلبي»، وبعدين دوس «جاهز» من شاشة الكاشير هنا وموبايلك هيرن.</p><p id="linked" hidden>✅ موبايلك اتوصل</p>
+  <a class="btn o" id="open" href="demo.html" target="_blank" rel="noopener">افتح صفحة الزبون</a></div>
+</div></div></section>
 
 <section id="video"><div class="w"><h2>الفكرة في فيديو</h2>
   <div class="video"><span>🎬 الفيديو قريبًا</span></div>
@@ -170,22 +195,17 @@ footer{padding-bottom:90px}
   <a class="btn" href="https://wa.me/201002731717?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9%20%D8%AA%D8%AC%D9%87%D9%8A%D8%B2%20AK%20PAGER" target="_blank" rel="noopener">احجز الزيارة على واتساب</a>
 </div></div></section>
 
-<section id="fun"><div class="w"><h2>الزبون وهو مستني</h2>
-  <div class="grid">
-    <div class="card"><em>🎮</em><b>ألعاب ولوحة أبطال</b><p>خمس ألعاب، وأعلى نقط النهارده يكسب هدية يحددها المطعم.</p></div>
-    <div class="card"><em>📿</em><b>اذكر اللَّه</b><p>سبحة إلكترونية على نفس الشاشة.</p></div>
-    <div class="card"><em>💪</em><b>شجّع الفريق</b><p>رسالة شكر تظهر على شاشة الكاشير.</p></div>
-    <div class="card"><em>❤️</em><b>تابعنا</b><p>لينكات فيسبوك وإنستجرام وتيك توك للمطعم.</p></div>
-  </div>
+<section id="fun"><div class="w"><h2>الانتظار بقى أحلى وقت</h2><p class="sub">زبون مشغول ومبسوط، مش واقف على الكاونتر يسأل «لسه؟».</p>
+  <div class="rail"><div class="card g"><em>🎯</em><b>صيد</b><p>اصطاد قبل ما تهرب</p></div><div class="card g"><em>🧠</em><b>الذاكرة</b><p>لاقي كل اتنين شبه بعض</p></div><div class="card g"><em>🏗️</em><b>البرج</b><p>ابني أعلى برج</p></div><div class="card g"><em>🧺</em><b>اللقّاط</b><p>لمّ الأكل واهرب من القنابل</p></div><div class="card g"><em>🧱</em><b>رُصّ</b><p>املا الصفوف</p></div></div>
+  <div class="tiles"><div class="card"><em>🏆</em><b>لوحة أبطال</b><p>أعلى نقط ليها هدية يحددها المطعم.</p></div><div class="card"><em>📿</em><b>اذكر اللَّه</b><p>سبحة إلكترونية على نفس الشاشة.</p></div><div class="card"><em>💪</em><b>شجّع الفريق</b><p>تحية بتظهر على شاشة الكاشير.</p></div><div class="card"><em>🔔</em><b>رنة ما تفوتش</b><p>بتفضل ترن لحد ما الزبون يرد.</p></div><div class="card"><em>💳</em><b>كارت ولاء</b><p>قريبًا: ختم مع كل طلب.</p></div><div class="card"><em>❤️</em><b>تابعنا</b><p>لينكات صفحات المطعم.</p></div></div>
 </div></section>
 
-<section id="control"><div class="w"><h2>وللمطعم</h2>
-  <div class="grid">
-    <div class="card"><em>📺</em><b>شاشة عرض للصالة</b><p>أرقام «بيتحضّر» و«جاهز» على التلفزيون.</p></div>
-    <div class="card"><em>📊</em><b>لوحة صاحب المطعم</b><p>طلبات اليوم، أوقات الزحمة، وتقييم الزباين.</p></div>
-    <div class="card"><em>🎨</em><b>بشكل مطعمك</b><p>اسمك ولوجوك ولونك ومنيو مختصر.</p></div>
-    <div class="card"><em>💳</em><b>كارت ولاء على الموبايل<span class="soon">قريبًا</span></b><p>ختم مع كل طلب، وهدية لما الكارت يكمل.</p></div>
-  </div>
+<section id="control"><div class="w"><h2>وإنت ماسك كل حاجة</h2>
+  <div class="split"><ul class="checks"><li>طلبات النهارده ومتوسط وقت التجهيز.</li><li>أوقات الزحمة ساعة بساعة.</li><li>تقييم الزبون بعد ما يستلم.</li><li>اسمك ولوجوك ولونك على صفحة الزبون.</li><li>شاشة عرض للصالة على التلفزيون.</li></ul>
+  <div class="card mini"><div class="lab"><b>آخر 7 أيام</b><span class="soon">بيانات تجريبية</span></div>
+    <div class="kpis"><div><small>طلبات</small><strong>412</strong></div><div><small>متوسط التجهيز</small><strong>8 د</strong></div><div><small>التقييم</small><strong>😍 91%</strong></div></div>
+    <div class="bars"><i style="--h:22%"></i><i style="--h:35%"></i><i style="--h:48%"></i><i style="--h:70%"></i><i style="--h:92%"></i><i style="--h:66%"></i><i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:84%"></i><i style="--h:100%"></i><i style="--h:72%"></i><i style="--h:38%"></i></div></div></div>
+  <p style="text-align:center;margin-top:24px"><a class="btn" href="dashboard.html">افتح لوحة التحكم التجريبية</a></p>
 </div></section>
 
 <section id="plans"><div class="w"><h2>الباقات</h2>
@@ -208,27 +228,48 @@ footer{padding-bottom:90px}
   <details><summary>أقدر ألغي؟</summary><p>الاشتراك شهري وتقدر توقفه في أي وقت قبل الشهر الجديد.</p></details>
 </div></section>
 
-<footer><div class="w"><div class="brand"><img src="logo.png" alt="">AK PAGER</div>من AK Media</div></footer>
+<footer><div class="w"><div class="brand"><img src="logo.png" alt="">AK PAGER</div><span>من AK Media</span></div></footer>
 <a class="wa" href="https://wa.me/201002731717?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20AK%20PAGER" target="_blank" rel="noopener">💬 <span>واتساب</span></a>
+<script src="../lib/qrcode.js"></script><script src="live.js"></script>
 <script>
-// تجربة حية في الصفحة: الكاشير يدوس جاهز والموبايل يرن
-const F = { 5: "111100111001111", 7: "111001001001001" }, $ = id => document.getElementById(id);
-let dots = ""; for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) { const cx = x - 2, k = Math.floor(cx / 4), c = cx - k * 4, r = y - 1;
-  const on = cx >= 0 && k < 2 && c < 3 && r >= 0 && r < 5 && F["57"[k]][r * 3 + c] === "1";
-  dots += `<circle cx="${x + .5}" cy="${y + .5}" r=".34" fill="${on ? "#fff" : "#2a2c2e"}"/>`; }
-$("lcd").innerHTML = `<svg viewBox="0 0 11 7" role="img" aria-label="رقم الطلب 57">${dots}</svg>`;
+const $ = id => document.getElementById(id);
 let ctx, timer, en = false;
-const EN = {"اتسجّل": "Logged", "بيتحضّر": "Preparing", "جاهز": "Ready", "الفيديو": "Video", "إزاي بيشتغل": "How it works", "تجهيز ببلاش": "Free setup", "للعميل": "For guests", "للتاجر": "For owners", "الأسعار": "Pricing", "أسئلة": "FAQ", "بديل أجهزة البيجر للمطاعم والكافيهات": "The pager replacement for restaurants and cafés", "موبايل زبونك": "Your guest’s phone", "هو البيجر": "is the pager", "يمسح كود واحد على الكاونتر، يكتب رقم طلبه، ويقعد براحته. أول ما الطلب يجهز موبايله يرن.": "They scan one code at the counter, type their order number and relax. When the order is ready, their phone rings.", "جرّبها دلوقتي": "Try it now", "مطعم تجربة": "Demo restaurant", "بنحضّر طلبك…": "Preparing your order…", "سيب الصفحة مفتوحة علشان ترن": "Keep this page open so it can ring", "شاشة الكاشير": "Cashier screen", "جاهز 🔔": "Ready 🔔", "دوس «جاهز» وبص على الموبايل": "Tap “Ready” and watch the phone", "طلبك جاهز! 🎉": "Your order is ready! 🎉", "وقّف الرنة": "Stop ringing", "هيفضل يرن لحد ما الزبون يرد": "It keeps ringing until the guest answers", "الفكرة في فيديو": "See it in a video", "🎬 الفيديو قريبًا": "🎬 Video coming soon", "تلات خطوات بس": "Just three steps", "الكاشير يسجّل الرقم": "Cashier enters the number", "رقم الأوردر اللي على الريسيت، من أي موبايل أو تابلت.": "The order number on the receipt, from any phone or tablet.", "الزبون يمسح الكود": "Guest scans the code", "كود واحد للمكان كله، ويكتب رقمه.": "One code for the whole venue, then they type their number.", "دوس «جاهز»": "Tap “Ready”", "موبايل الزبون يرن لحد ما يدوس إنه جاي يستلم.": "The guest’s phone rings until they confirm they’re coming.", "ببلاش لفترة محدودة": "Free for a limited time", "نيجي لحد عندك ونجهّزلك المكان": "We come to you and set it up", "نعمل صفحة مكانك باسمك ولوجوك وألوانك": "We build your page with your name, logo and colors", "ندرّب الكاشير على تسجيل الرقم وزرار «جاهز»": "We train your cashier", "ونجرّب أول طلب يرن قدامك": "And ring the first order in front of you", "احجز الزيارة على واتساب": "Book a visit on WhatsApp", "الزبون وهو مستني": "While they wait", "ألعاب ولوحة أبطال": "Games and leaderboard", "خمس ألعاب، وأعلى نقط النهارده يكسب هدية يحددها المطعم.": "Five games. Today’s top score wins a prize you choose.", "اذكر اللَّه": "Remember Allah", "سبحة إلكترونية على نفس الشاشة.": "A digital tasbih on the same screen.", "شجّع الفريق": "Cheer the team", "رسالة شكر تظهر على شاشة الكاشير.": "A thank-you that shows on the cashier screen.", "تابعنا": "Follow us", "لينكات فيسبوك وإنستجرام وتيك توك للمطعم.": "Your Facebook, Instagram and TikTok links.", "وللمطعم": "For the restaurant", "شاشة عرض للصالة": "Dining-room display", "أرقام «بيتحضّر» و«جاهز» على التلفزيون.": "Preparing and ready numbers on your TV.", "لوحة صاحب المطعم": "Owner dashboard", "طلبات اليوم، أوقات الزحمة، وتقييم الزباين.": "Today’s orders, rush hours and guest ratings.", "بشكل مطعمك": "Your brand", "اسمك ولوجوك ولونك ومنيو مختصر.": "Your name, logo, color and a short menu.", "كارت ولاء على الموبايل": "Phone loyalty card", "قريبًا": "Soon", "ختم مع كل طلب، وهدية لما الكارت يكمل.": "A stamp per order and a gift when the card is full.", "الباقات": "Plans", "بيجر": "Pager", "برو": "Pro", "بيزنس": "Business", "جنيه في الشهر · 4990 في السنة": "EGP / month · 4990 a year", "جنيه في الشهر · 7990 في السنة": "EGP / month · 7990 a year", "جنيه في الشهر · 13990 في السنة": "EGP / month · 13990 a year", "كود المكان وتنبيه الزبون": "Venue code and guest alerts", "اسمك ولوجوك": "Your name and logo", "كل اللي في «بيجر»": "Everything in Pager", "الألعاب والأذكار والتشجيع": "Games, tasbih and cheers", "شاشة العرض ولوحة التقارير": "TV display and reports", "كل اللي في «برو»": "Everything in Pro", "كارت الولاء (قريبًا)": "Loyalty card (soon)", "تقارير مجمّعة للفروع (قريبًا)": "Multi-branch reports (soon)", "السعر للفرع الواحد، وكل فرع زيادة بنص التمن. تجربة مجانية 7 أيام.": "Price per branch; each extra branch is half price. 7-day free trial.", "أسئلة بتتسأل كتير": "Frequently asked questions", "واتساب": "WhatsApp", "من AK Media": "by AK Media", "الزبون محتاج ينزّل تطبيق؟": "Do guests need an app?", "لأ. بيمسح الكود بالكاميرا والصفحة بتفتح على طول.": "No. They scan the code with the camera and the page opens.", "لو الزبون قفل الشاشة أو خرج من الصفحة؟": "What if they lock the screen or leave the page?", "الرنة محتاجة الصفحة تفضل مفتوحة، وبنقول له كده أول ما يدخل. ولما يرجع للصفحة بيلاقي حالة طلبه.": "Ringing needs the page to stay open, and we tell them so. When they come back they see their order status.", "لازم أربطه بسيستم الكاشير؟": "Do I need to connect it to my POS?", "لأ. الكاشير بيكتب رقم الأوردر اللي على الريسيت وخلاص.": "No. The cashier just types the order number from the receipt.", "محتاج أجهزة إيه؟": "What devices do I need?", "أي موبايل أو تابلت للكاشير، وتلفزيون لو عاوز شاشة عرض.": "Any phone or tablet for the cashier, and a TV if you want the display.", "ممكن حد ييجي يجهّزهولي؟": "Can someone set it up for me?", "أيوه، ابعتلنا على واتساب ونتفق على ميعاد الزيارة.": "Yes. Message us on WhatsApp to arrange a visit.", "بتطلبوا بيانات من الزبون؟": "Do you collect guest data?", "لا اسم حقيقي ولا موبايل. رقم الطلب بس، واسم مستعار لو حب يدخل لوحة الأبطال.": "No real name or phone. Just the order number, and a nickname for the leaderboard if they like.", "لو النت فصل؟": "What if the internet goes down?", "التنبيه محتاج نت عند الكاشير والزبون. لو فصل، نادي على الرقم عادي لحد ما يرجع.": "Alerts need internet on both sides. If it drops, call out the number until it returns.", "أقدر ألغي؟": "Can I cancel?", "الاشتراك شهري وتقدر توقفه في أي وقت قبل الشهر الجديد.": "It is monthly, and you can stop before the next month."};
+const EN = {"جرّبه على موبايلك الحقيقي": "Try it on your own phone", "امسح الكود بالكاميرا ودوس «تابع طلبي»، وبعدين دوس «جاهز» من شاشة الكاشير هنا وموبايلك هيرن.": "Scan the code, tap the button on your phone, then press “Ready” on the cashier card here and your phone rings.", "✅ موبايلك اتوصل": "✅ Your phone is connected", "افتح صفحة الزبون": "Open the guest page", "الانتظار بقى أحلى وقت": "Waiting is the fun part now", "زبون مشغول ومبسوط، مش واقف على الكاونتر يسأل «لسه؟».": "Busy, happy guests instead of “is it ready yet?”", "اصطاد قبل ما تهرب": "Catch it before it jumps", "الذاكرة": "Memory", "لاقي كل اتنين شبه بعض": "Find the matching pairs", "البرج": "Tower", "ابني أعلى برج": "Stack it high", "اللقّاط": "Catcher", "لمّ الأكل واهرب من القنابل": "Catch food, dodge bombs", "صيد": "Hunt", "رُصّ": "Blocks", "املا الصفوف": "Fill the rows", "لوحة أبطال": "Leaderboard", "أعلى نقط ليها هدية يحددها المطعم.": "Top score wins a prize you choose.", "تحية بتظهر على شاشة الكاشير.": "A shout-out on the cashier screen.", "رنة ما تفوتش": "A ring you can’t miss", "بتفضل ترن لحد ما الزبون يرد.": "Rings until the guest answers.", "كارت ولاء": "Loyalty card", "قريبًا: ختم مع كل طلب.": "Soon: a stamp per order.", "لينكات صفحات المطعم.": "Your social links.", "وإنت ماسك كل حاجة": "You stay in control", "طلبات النهارده ومتوسط وقت التجهيز.": "Today’s orders and average prep time.", "أوقات الزحمة ساعة بساعة.": "Rush hours, hour by hour.", "تقييم الزبون بعد ما يستلم.": "Guest rating after pickup.", "اسمك ولوجوك ولونك على صفحة الزبون.": "Your name, logo and color on the guest page.", "شاشة عرض للصالة على التلفزيون.": "A TV screen for the dining room.", "آخر 7 أيام": "Last 7 days", "بيانات تجريبية": "Sample data", "طلبات": "Orders", "متوسط التجهيز": "Avg prep", "التقييم": "Rating", "8 د": "8 min", "افتح لوحة التحكم التجريبية": "Open the demo dashboard", "اتسلّم": "Picked up", "طلب جديد": "New order", "الزبون جاي يستلم ✓": "Guest is coming ✓", "اتسجّل": "Logged", "بيتحضّر": "Preparing", "جاهز": "Ready", "الفيديو": "Video", "إزاي بيشتغل": "How it works", "تجهيز ببلاش": "Free setup", "للعميل": "For guests", "للتاجر": "For owners", "الأسعار": "Pricing", "أسئلة": "FAQ", "بديل أجهزة البيجر للمطاعم والكافيهات": "The pager replacement for restaurants and cafés", "موبايل زبونك": "Your guest’s phone", "هو البيجر": "is the pager", "يمسح كود واحد على الكاونتر، يكتب رقم طلبه، ويقعد براحته. أول ما الطلب يجهز موبايله يرن.": "They scan one code at the counter, type their order number and relax. When the order is ready, their phone rings.", "جرّبها دلوقتي": "Try it now", "مطعم تجربة": "Demo restaurant", "بنحضّر طلبك…": "Preparing your order…", "سيب الصفحة مفتوحة علشان ترن": "Keep this page open so it can ring", "شاشة الكاشير": "Cashier screen", "جاهز 🔔": "Ready 🔔", "دوس «جاهز» وبص على الموبايل": "Tap “Ready” and watch the phone", "طلبك جاهز! 🎉": "Your order is ready! 🎉", "وقّف الرنة": "Stop ringing", "هيفضل يرن لحد ما الزبون يرد": "It keeps ringing until the guest answers", "الفكرة في فيديو": "See it in a video", "🎬 الفيديو قريبًا": "🎬 Video coming soon", "تلات خطوات بس": "Just three steps", "الكاشير يسجّل الرقم": "Cashier enters the number", "رقم الأوردر اللي على الريسيت، من أي موبايل أو تابلت.": "The order number on the receipt, from any phone or tablet.", "الزبون يمسح الكود": "Guest scans the code", "كود واحد للمكان كله، ويكتب رقمه.": "One code for the whole venue, then they type their number.", "دوس «جاهز»": "Tap “Ready”", "موبايل الزبون يرن لحد ما يدوس إنه جاي يستلم.": "The guest’s phone rings until they confirm they’re coming.", "ببلاش لفترة محدودة": "Free for a limited time", "نيجي لحد عندك ونجهّزلك المكان": "We come to you and set it up", "نعمل صفحة مكانك باسمك ولوجوك وألوانك": "We build your page with your name, logo and colors", "ندرّب الكاشير على تسجيل الرقم وزرار «جاهز»": "We train your cashier", "ونجرّب أول طلب يرن قدامك": "And ring the first order in front of you", "احجز الزيارة على واتساب": "Book a visit on WhatsApp", "الزبون وهو مستني": "While they wait", "ألعاب ولوحة أبطال": "Games and leaderboard", "خمس ألعاب، وأعلى نقط النهارده يكسب هدية يحددها المطعم.": "Five games. Today’s top score wins a prize you choose.", "اذكر اللَّه": "Remember Allah", "سبحة إلكترونية على نفس الشاشة.": "A digital tasbih on the same screen.", "شجّع الفريق": "Cheer the team", "رسالة شكر تظهر على شاشة الكاشير.": "A thank-you that shows on the cashier screen.", "تابعنا": "Follow us", "لينكات فيسبوك وإنستجرام وتيك توك للمطعم.": "Your Facebook, Instagram and TikTok links.", "وللمطعم": "For the restaurant", "شاشة عرض للصالة": "Dining-room display", "أرقام «بيتحضّر» و«جاهز» على التلفزيون.": "Preparing and ready numbers on your TV.", "لوحة صاحب المطعم": "Owner dashboard", "طلبات اليوم، أوقات الزحمة، وتقييم الزباين.": "Today’s orders, rush hours and guest ratings.", "بشكل مطعمك": "Your brand", "اسمك ولوجوك ولونك ومنيو مختصر.": "Your name, logo, color and a short menu.", "كارت ولاء على الموبايل": "Phone loyalty card", "قريبًا": "Soon", "ختم مع كل طلب، وهدية لما الكارت يكمل.": "A stamp per order and a gift when the card is full.", "الباقات": "Plans", "بيجر": "Pager", "برو": "Pro", "بيزنس": "Business", "جنيه في الشهر · 4990 في السنة": "EGP / month · 4990 a year", "جنيه في الشهر · 7990 في السنة": "EGP / month · 7990 a year", "جنيه في الشهر · 13990 في السنة": "EGP / month · 13990 a year", "كود المكان وتنبيه الزبون": "Venue code and guest alerts", "اسمك ولوجوك": "Your name and logo", "كل اللي في «بيجر»": "Everything in Pager", "الألعاب والأذكار والتشجيع": "Games, tasbih and cheers", "شاشة العرض ولوحة التقارير": "TV display and reports", "كل اللي في «برو»": "Everything in Pro", "كارت الولاء (قريبًا)": "Loyalty card (soon)", "تقارير مجمّعة للفروع (قريبًا)": "Multi-branch reports (soon)", "السعر للفرع الواحد، وكل فرع زيادة بنص التمن. تجربة مجانية 7 أيام.": "Price per branch; each extra branch is half price. 7-day free trial.", "أسئلة بتتسأل كتير": "Frequently asked questions", "واتساب": "WhatsApp", "من AK Media": "by AK Media", "الزبون محتاج ينزّل تطبيق؟": "Do guests need an app?", "لأ. بيمسح الكود بالكاميرا والصفحة بتفتح على طول.": "No. They scan the code with the camera and the page opens.", "لو الزبون قفل الشاشة أو خرج من الصفحة؟": "What if they lock the screen or leave the page?", "الرنة محتاجة الصفحة تفضل مفتوحة، وبنقول له كده أول ما يدخل. ولما يرجع للصفحة بيلاقي حالة طلبه.": "Ringing needs the page to stay open, and we tell them so. When they come back they see their order status.", "لازم أربطه بسيستم الكاشير؟": "Do I need to connect it to my POS?", "لأ. الكاشير بيكتب رقم الأوردر اللي على الريسيت وخلاص.": "No. The cashier just types the order number from the receipt.", "محتاج أجهزة إيه؟": "What devices do I need?", "أي موبايل أو تابلت للكاشير، وتلفزيون لو عاوز شاشة عرض.": "Any phone or tablet for the cashier, and a TV if you want the display.", "ممكن حد ييجي يجهّزهولي؟": "Can someone set it up for me?", "أيوه، ابعتلنا على واتساب ونتفق على ميعاد الزيارة.": "Yes. Message us on WhatsApp to arrange a visit.", "بتطلبوا بيانات من الزبون؟": "Do you collect guest data?", "لا اسم حقيقي ولا موبايل. رقم الطلب بس، واسم مستعار لو حب يدخل لوحة الأبطال.": "No real name or phone. Just the order number, and a nickname for the leaderboard if they like.", "لو النت فصل؟": "What if the internet goes down?", "التنبيه محتاج نت عند الكاشير والزبون. لو فصل، نادي على الرقم عادي لحد ما يرجع.": "Alerts need internet on both sides. If it drops, call out the number until it returns.", "أقدر ألغي؟": "Can I cancel?", "الاشتراك شهري وتقدر توقفه في أي وقت قبل الشهر الجديد.": "It is monthly, and you can stop before the next month."};
 const T = a => en ? EN[a] || a : a;
 const nodes = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walk.nextNode()) { const n = walk.currentNode, k = n.nodeValue.trim(); if (EN[k] && !n.parentNode.closest("script")) nodes.push([n, n.nodeValue, k]); }
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 function setLang(v) { en = v; const h = document.documentElement; h.lang = en ? "en" : "ar"; h.dir = en ? "ltr" : "rtl"; $("lang").textContent = en ? "ع" : "EN";
   nodes.forEach(x => x[0].nodeValue = en ? x[1].replace(x[2], EN[x[2]]) : x[1]); paint(); save("akp_lang", en ? "en" : "ar"); }
-function paint() { $("s3").classList.toggle("on", !!timer); $("st").textContent = T(timer ? "طلبك جاهز! 🎉" : "بنحضّر طلبك…"); $("ready").textContent = T(timer ? "وقّف الرنة" : "جاهز 🔔"); $("hint").textContent = T(timer ? "هيفضل يرن لحد ما الزبون يرد" : "دوس «جاهز» وبص على الموبايل"); }
+function paint() { $("cst").textContent = T({ prep: "بيتحضّر", ready: "جاهز", coming: "الزبون جاي يستلم ✓", done: "اتسلّم" }[st]); $("ready").textContent = T(timer ? "وقّف الرنة" : "جاهز 🔔"); $("hint").textContent = T(timer ? "هيفضل يرن لحد ما الزبون يرد" : "دوس «جاهز» وبص على الموبايل"); }
 let shut = false;
+// الكاشير هو مصدر الحالة: بيبعتها للموبايل اللي في الصفحة ولموبايلك الحقيقي
+let num = 57, st = "prep", live = { send() {} };
+let room = ""; try { room = sessionStorage.getItem("akp_room") || ""; } catch (e) {}
+if (!room) { room = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => (x % 36).toString(36)).join(""); try { sessionStorage.setItem("akp_room", room); } catch (e) {} }
+const app = $("app"), msg = () => ({ t: "state", n: num, st });
+function push() { $("num").textContent = num; app.contentWindow.postMessage(msg(), location.origin); live.send(msg()); }
+function stop() { clearInterval(timer); timer = 0; $("phone").classList.remove("ringing"); }
+function set(v) { st = v; if (v !== "ready") stop(); paint(); push(); }
+function got(m, remote) { if (!m) return; if (m.t === "hello") { if (remote) $("linked").hidden = false; push(); } else if (m.t === "ack" && st === "ready") set("coming"); else if (m.t === "cheer") $("cheer").textContent = ["تسلم إيديكم 👏", "إنتو جامدين 💪", "مستنيين على نار 🔥", "شكرًا على تعبكم ❤️"][m.v] || ""; }
+addEventListener("message", e => { if (e.origin === location.origin && e.source === app.contentWindow) got(e.data); });
+app.addEventListener("load", push);
+live = AKLive(room, m => got(m, true), push);
+const link = new URL("demo.html?r=" + room, location.href).href; $("open").href = link;
+const code = qrcode(0, "M"); code.addData(link); code.make(); $("qr").innerHTML = code.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+$("done").onclick = () => set("done");
+$("next").onclick = () => { num = num >= 999 ? 1 : num + 1; $("cheer").textContent = ""; set("prep"); };
+// 3D: الموبايل بيميل مع الإيد والسكرول، والكروت بتتقلب وهي داخلة
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+if (!calm) {
+  const tilt = (x, y) => { $("phone").style.setProperty("--ry", x + "deg"); $("phone").style.setProperty("--rx", y + "deg"); };
+  addEventListener("pointermove", e => tilt(((e.clientX / innerWidth) - .5) * 16, (.5 - e.clientY / innerHeight) * 8));
+  addEventListener("scroll", () => tilt(Math.sin(scrollY / 220) * 9, 3), { passive: true });
+  const io = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in3d"); io.unobserve(x.target); } }), { threshold: .15 });
+  document.querySelectorAll("section .card, details").forEach(c => { c.classList.add("pre3d"); io.observe(c); });
+}
 new IntersectionObserver(([e]) => { $("dock").classList.toggle("float", !shut && !e.isIntersecting && e.boundingClientRect.top < 0); }).observe($("try"));
-$("x").onclick = () => { shut = true; $("dock").classList.remove("float"); if (timer) $("ready").click(); };
+$("x").onclick = () => { shut = true; $("dock").classList.remove("float"); stop(); };
 $("lang").onclick = () => setLang(!en);
 function setTheme(d) { document.documentElement.dataset.theme = d ? "dark" : "light"; save("akp_theme", d ? "dark" : "light"); }
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
@@ -236,10 +277,11 @@ if (load("akp_theme") === "dark") setTheme(true);
 if (load("akp_lang") === "en") setLang(true);
 function chime() { if (!ctx) return; [784, 988, 1319].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * .16; o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .25); }); }
 $("ready").onclick = () => {
-  if (timer) { clearInterval(timer); timer = 0; $("phone").classList.remove("ringing"); paint(); return; }
+  if (st === "ready") return set("coming");
   try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {}
-  $("phone").classList.add("ringing"); chime(); timer = setInterval(chime, 1500); paint();
+  $("phone").classList.add("ringing"); chime(); clearInterval(timer); timer = setInterval(chime, 1500); set("ready");
 };
+paint();
 </script>
 </body>
 </html>

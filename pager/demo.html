@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AK PAGER — صفحة الزبون (تجربة)</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#2ED3B7;--dark:#17181a;--bg:#ECEBE8;--on:#17181a}
+*{box-sizing:border-box;margin:0}body{font-family:"Readex Pro",system-ui,sans-serif;background:var(--bg);color:var(--dark);line-height:1.6;padding-bottom:30px;overflow-x:hidden}
+::-webkit-scrollbar{width:0}button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}[hidden]{display:none!important}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2","Readex Pro",sans-serif;line-height:1.3}
+header{background:repeating-linear-gradient(90deg,var(--brand) 0 34px,color-mix(in srgb,var(--brand),#fff 18%) 34px 68px);color:var(--on);text-align:center;padding:18px 12px 56px;border-radius:0 0 26px 26px}
+header h1{font-size:26px}header p{font-size:13px}
+.box{background:#fff;border:3px solid var(--dark);border-radius:22px;box-shadow:0 6px 0 var(--dark);margin:0 14px 18px;padding:16px;text-align:center}
+.ticket{margin-top:-38px;position:relative}.lab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}
+.lcd{background:#141516;border-radius:16px;padding:10px}.lcd svg{display:block;width:100%;max-height:120px}
+.orb{width:130px;height:130px;margin:18px auto 8px;border-radius:50%;display:grid;place-items:center;font-size:62px;background:radial-gradient(circle at 35% 30%,#fff,#dfe0e1);box-shadow:0 14px 24px #0003,inset 0 -8px 16px #0001;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(6deg)}}
+.ticket h2{font-size:28px}.steps{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;font-weight:700}
+.steps span{flex:1}.steps span::before{content:"";display:block;width:20px;height:20px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--dark)}.steps .on::before{background:var(--brand)}
+.box h3{font-size:22px;margin-bottom:8px}.sm{font-size:13px;color:#66686b}
+.b{background:var(--brand);color:var(--on);border:3px solid var(--dark);border-radius:14px;box-shadow:0 4px 0 var(--dark);font-weight:700;padding:10px 18px}.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dark)}
+#pick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#pick button{background:var(--bg);border:3px solid transparent;border-radius:14px;padding:6px 0;font-size:22px}#pick span{display:block;font-size:11px;font-weight:700}#pick [aria-pressed=true]{border-color:var(--dark);background:var(--brand);color:var(--on)}
+.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.stage{position:relative;height:310px;border:3px solid var(--dark);border-radius:16px;overflow:hidden;background:#f6f6f4;touch-action:none;user-select:none}
+#arena{position:absolute;inset:0}#arena canvas{display:block;width:100%;height:100%}#arena .prey{position:absolute;font-size:38px;padding:8px;line-height:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;height:100%;padding:8px}.cards button{background:var(--brand);color:var(--on);border-radius:14px;font-size:28px;font-weight:800}.cards button.up{background:#fff;color:var(--dark)}
+.keys2{position:absolute;bottom:6px;inset-inline:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:2}.keys2 button{height:44px;border-radius:12px;background:var(--dark);color:#fff;font-size:18px}.view{position:absolute;inset:6px 6px 56px}
+.cover{position:absolute;inset:0;display:grid;place-content:center;gap:10px;justify-items:center;background:#ecebe8ee;padding:12px;z-index:3}
+#top{list-style:none;padding:0;margin-top:10px;font-size:14px}#top li{display:flex;justify-content:space-between;border-top:1px solid #0002;padding:4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.chips button{border:2px solid var(--dark);border-radius:30px;padding:5px 12px;font-size:13px;font-weight:600}.chips [aria-pressed=true]{background:var(--brand);color:var(--on)}
+#tas{width:160px;height:160px;border-radius:50%;margin:8px auto;display:block;background:radial-gradient(circle,#fff 56%,transparent 57%),conic-gradient(var(--brand) calc(var(--p,0)*1%),#ddd 0);box-shadow:0 8px 0 var(--dark),0 0 0 3px var(--dark)}#tas b{display:block;font-size:44px;line-height:1.2}
+.menu li{display:flex;justify-content:space-between;border-top:1px solid #0002;padding:8px 4px}.menu{list-style:none;padding:0;text-align:start}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.stamps i{aspect-ratio:1;border:2px dashed var(--dark);border-radius:50%;display:grid;place-items:center;font-style:normal}.stamps i.on{background:var(--brand);border-style:solid}
+#alarm{position:fixed;inset:0;z-index:20;background:var(--brand);color:var(--on);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:20px;animation:flash 1s infinite}
+@keyframes flash{50%{filter:brightness(1.18)}}#alarm .ic{font-size:90px;animation:shake .5s infinite}@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#alarm h2{font-size:40px}#alarm .b{background:#fff;color:#17181a;font-size:19px}
+#start{position:fixed;inset:0;z-index:30;background:#17181af2;color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}#start h2{font-size:32px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="start" hidden><div style="font-size:64px">🔔</div><h2>طلبك رقم <span class="no"></span></h2><p>دوس علشان نشغّل الرنة، وسيب الصفحة مفتوحة.</p><button class="b" id="go">تابع طلبي</button></div>
+<div id="alarm" hidden role="alert"><div class="ic">🔔</div><h2>طلبك جاهز!</h2><p>رقم <b class="no"></b> مستنيك عند الكاونتر<br>هيفضل يرن لحد ما تضغط</p><button class="b" id="ack">تمام، جاي أستلم</button></div>
+<header><h1 id="bn">مطعم تجربة</h1><p>بروست وكافيه</p></header>
+<div class="box ticket">
+  <div class="lab"><span>رقم طلبك</span><span id="tag">بيتحضّر</span></div>
+  <div class="lcd" id="lcd"></div>
+  <div class="orb" id="orb">🍗</div>
+  <h2 id="st" aria-live="polite">بنحضّر طلبك…</h2>
+  <div class="steps"><span class="on">اتسجّل</span><span class="on">بيتحضّر</span><span id="s3">جاهز</span></div>
+</div>
+<div class="box"><h3>🔔 هنرن عليك أول ما يجهز</h3><p class="sm">خلّي الصوت عالي وسيب الصفحة مفتوحة</p><p style="margin-top:10px"><button class="b" id="test">جرّب الصوت</button></p></div>
+<div class="box"><h3>🎮 اتسلّى لحد ما يجهز</h3><p class="sm">🏆 أعلى نقط في «صيد» النهارده ياخد <b id="prize">مشروب هدية</b></p>
+  <div id="pick"></div><div class="hud"><span id="score">0</span><span id="info"></span></div>
+  <div class="stage"><div id="arena"></div><div class="cover" id="cover"><b id="gname">صيد</b><p class="sm" id="ghint">اصطاد الفرخة قبل ما تهرب</p><button class="b" id="play">ابدأ اللعب</button></div></div>
+  <ol id="top"></ol></div>
+<div class="box"><h3>📿 اذكر اللَّه وإنت مستني</h3><p class="sm">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ (الرعد: 28)</p><div class="chips" id="ph"></div><button id="tas" aria-label="سبّح"><b id="count">0</b><span>من 33</span></button><p id="phrase" style="font-weight:700;margin-top:14px"></p></div>
+<div class="box"><h3>💪 شجّع الفريق</h3><p class="sm">رسالتك بتظهر على شاشة الكاشير</p><div class="chips" id="msgs"></div><p class="sm" id="sent"></p></div>
+<div class="box"><h3>🍽️ المنيو</h3><ul class="menu"><li><span>🍗 وجبة بروست</span><b>150</b></li><li><span>🍔 ساندوتش زنجر</span><b>95</b></li><li><span>🍟 بطاطس</span><b>40</b></li><li><span>☕ قهوة</span><b>35</b></li></ul></div>
+<div class="box"><h3>💳 كارت الولاء</h3><p class="sm">مثال للشكل — هينزل قريبًا</p><div class="stamps"><i class="on">☕</i><i class="on">☕</i><i class="on">☕</i><i></i><i></i><i>🎁</i></div></div>
+<div class="box"><h3>❤️ تابعنا</h3><div class="chips"><button>Facebook</button><button>Instagram</button><button>TikTok</button></div><p class="sm">هنا بتظهر لينكات المطعم</p></div>
+<p class="sm" style="text-align:center">بواسطة AK PAGER</p>
+<script src="../lib/games.js"></script><script src="live.js"></script>
+<script>
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), embed = Q.has("embed"), room = (Q.get("r") || "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+const text = (k, d) => (Q.get(k) || d).slice(0, 30);
+$("bn").textContent = text("name", "مطعم تجربة"); $("prize").textContent = text("prize", "مشروب هدية");
+const col = Q.get("color"); if (/^[0-9a-f]{6}$/i.test(col || "")) { const [r, g, b] = [0, 2, 4].map(i => parseInt(col.substr(i, 2), 16)); document.documentElement.style.setProperty("--brand", "#" + col); document.documentElement.style.setProperty("--on", r * .3 + g * .6 + b * .1 > 140 ? "#17181a" : "#fff"); }
+const icon = text("icon", "🍗").slice(0, 4); $("orb").textContent = icon;
+const D = ["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
+function lcd(n) { const s = String(n), W = Math.max(17, s.length * 4 + 3), x0 = Math.floor((W - (s.length * 4 - 1)) / 2); let o = "";
+  for (let y = 0; y < 7; y++) for (let x = 0; x < W; x++) { const cx = x - x0, k = Math.floor(cx / 4), c = cx - k * 4, r = y - 1, on = cx >= 0 && k < s.length && c < 3 && r >= 0 && r < 5 && D[s[k]][r * 3 + c] === "1"; o += `<circle cx="${x + .5}" cy="${y + .5}" r=".36" fill="${on ? "#fff" : "#2a2c2e"}"/>`; }
+  $("lcd").innerHTML = `<svg viewBox="0 0 ${W} 7" role="img" aria-label="${s}">${o}</svg>`; }
+let ctx, ring = 0, cur = {};
+function tone(f, at, d) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.frequency.value = f; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d); }
+const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {} };
+const chime = () => { [784, 988, 1319].forEach((f, i) => tone(f, i * .16, .25)); navigator.vibrate && navigator.vibrate([300, 100, 300]); };
+const quiet = () => { clearInterval(ring); ring = 0; $("alarm").hidden = true; };
+function state(m) {
+  const n = Math.max(1, Math.min(99999, Math.floor(+m.n) || 57)), st = ["prep", "ready", "coming", "done"].includes(m.st) ? m.st : "prep";
+  if (n === cur.n && st === cur.st) return; cur = { n, st }; lcd(n); document.querySelectorAll(".no").forEach(e => e.textContent = n);
+  $("tag").textContent = { prep: "بيتحضّر", ready: "جاهز", coming: "جاهز", done: "اتسلّم" }[st];
+  $("st").textContent = { prep: "بنحضّر طلبك…", ready: "طلبك جاهز! 🎉", coming: "طلبك جاهز! 🎉", done: "بالهنا والشفا ❤️" }[st];
+  $("s3").classList.toggle("on", st !== "prep");
+  if (st !== "ready") return quiet();
+  $("alarm").hidden = false; if (!embed) { chime(); clearInterval(ring); ring = setInterval(chime, 1500); }
+}
+let live = { send() {} };
+const say = p => { if (embed && parent !== window) parent.postMessage(p, location.origin); else live.send(p); };
+addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.t === "state") state(e.data); });
+if (!embed && room) live = AKLive(room, m => m && m.t === "state" && state(m), () => live.send({ t: "hello" }));
+if (!embed) $("start").hidden = false;
+$("go").onclick = () => { unlock(); chime(); $("start").hidden = true; live.send({ t: "hello" }); if (cur.st === "ready" && !ring) ring = setInterval(chime, 1500); };
+$("test").onclick = () => { unlock(); chime(); };
+$("ack").onclick = () => { quiet(); state({ n: cur.n, st: "coming" }); say({ t: "ack" }); };
+state({ n: 57, st: "prep" }); say({ t: "hello" });
+// الألعاب
+let game = 0, halt; const best = AKGAMES.map(() => []);
+const type = { game: icon, title: "صيد " + icon, menu: [["🍗"], ["🍟"], ["🍔"], ["☕"]] };
+const board = () => $("top").replaceChildren(...best[game].map((s, i) => { const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = ["🥇", "🥈", "🥉"][i] + " إنت"; b.textContent = s; li.append(a, b); return li; }));
+function choose(i) { if (halt) halt(); halt = null; game = i; $("arena").replaceChildren(); $("cover").hidden = false; $("gname").textContent = AKGAMES[i].name; $("ghint").textContent = AKGAMES[i].hint || "اصطاد الفرخة قبل ما تهرب"; $("play").textContent = "ابدأ اللعب"; $("score").textContent = 0; $("info").textContent = ""; [...$("pick").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j)); board(); }
+$("pick").append(...AKGAMES.map((g, i) => { const b = document.createElement("button"), n = document.createElement("span"); n.textContent = g.name; b.append(g.icon, n); b.onclick = () => choose(i); return b; }));
+$("play").onclick = () => { unlock(); choose(game); $("cover").hidden = true; halt = AKGAMES[game].play($("arena"), { type, beep: f => tone(f, 0, .06), set: (s, i) => { $("score").textContent = s; if (i !== undefined) $("info").textContent = i; },
+  over: s => { if (halt) halt(); halt = null; best[game] = [...best[game], s].sort((a, b) => b - a).slice(0, 3); board(); $("cover").hidden = false; $("gname").textContent = "نقطك: " + s; $("ghint").textContent = "تقدر تكسرها؟"; $("play").textContent = "العب تاني"; } }); };
+choose(0);
+// الذكر
+const P = ["سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "لَا إِلَٰهَ إِلَّا اللَّهُ", "أَسْتَغْفِرُ اللَّهَ"]; let count = 0;
+function phrase(i) { count = 0; $("phrase").textContent = P[i]; $("count").textContent = 0; $("tas").style.setProperty("--p", 0); [...$("ph").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j)); }
+$("ph").append(...P.map((t, i) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => phrase(i); return b; }));
+$("tas").onclick = () => { count++; $("count").textContent = count; $("tas").style.setProperty("--p", ((count - 1) % 33 + 1) / 33 * 100); navigator.vibrate && navigator.vibrate(15); };
+phrase(0);
+const MSG = ["تسلم إيديكم 👏", "إنتو جامدين 💪", "مستنيين على نار 🔥", "شكرًا على تعبكم ❤️"];
+$("msgs").append(...MSG.map((t, i) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { say({ t: "cheer", v: i }); $("sent").textContent = "وصلت للفريق ✓"; }; return b; }));
+</script>
+</body>
+</html>
