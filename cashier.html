@@ -16,6 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
 .stat{background:#fff;color:var(--muted);border-radius:16px;padding:8px 12px;text-align:center;font-size:12px}.stat b{display:block;font-size:20px;color:var(--dark)}
 h2{font-size:18px;margin:22px 4px 12px}
+#place{width:100%;margin-top:14px;padding:12px;background:#fff;color:var(--dark)}
 #fans div{background:#fff;border-radius:16px;padding:10px 14px;margin-top:8px;text-align:center;font-weight:700}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;min-height:80px}
 .empty{color:var(--muted);font-size:14px;grid-column:1/-1;align-self:center;text-align:center;border:2px dashed #ddd3c6;border-radius:22px;padding:24px}
@@ -64,6 +65,7 @@ dialog #print{background:var(--brand);color:#fff}
 </header>
 <div id="off" role="alert" hidden style="color:var(--brand);font-weight:700;text-align:center;margin-top:12px">مفيش اتصال بقاعدة البيانات</div>
 <div id="fans" role="status"></div>
+<button id="place">QR المكان 🖨️</button>
 <h2><span data-icon="icon">🍗</span> بيتحضّر</h2><div class="shelf" id="prep"></div>
 <h2>🔔 جاهز للاستلام</h2><div class="shelf" id="done"></div>
 <button id="new">＋ طلب جديد</button>
@@ -77,9 +79,9 @@ dialog #print{background:var(--brand);color:#fff}
   <button id="cancel">إلغاء</button>
 </dialog>
 <dialog id="ticket">
-  <div>رقم الطلب</div><div id="tn"></div><div class="tear"></div>
+  <b>QR المكان: كود واحد لكل الزباين</b><div class="tear"></div>
   <div id="qr"></div>
-  <div>امسح الكود وتابع طلبك من موبايلك</div>
+  <div>امسح الكود واكتب رقم طلبك</div>
   <button id="print">طباعة 🖨️</button>
   <a id="open" target="_blank" rel="opener">افتح شاشة الزبون</a>
   <button id="close">تمام</button>
@@ -97,12 +99,11 @@ const mins = t => Math.floor((Date.now() - t) / 60000);
 function cup(o){
   const d = o.ready, el = document.createElement("div");
   el.className = "dev" + (d ? " done" : mins(o.at) >= 6 ? " late" : "");
-  el.innerHTML = `<div class="scr"><b>${o.n}</b><small>${d ? "مستني الزبون" : "من " + mins(o.at) + " دقيقة"}</small></div><button>${d ? "اتسلّم ✓" : "جاهز 🔔"}</button><button class="qrb">عرض الكود</button>`;
-  const [go, q] = el.querySelectorAll("button");
+  el.innerHTML = `<div class="scr"><b>${o.n}</b><small>${d ? "مستني الزبون" : "من " + mins(o.at) + " دقيقة"}</small></div><button>${d ? "اتسلّم ✓" : "جاهز 🔔"}</button>`;
+  const go = el.querySelector("button");
   go.onclick = async () => { go.disabled = true;
     try { await (d ? AKDB.done(o.id) : AKDB.ready(o.id)); } catch (e) { alert("مفيش اتصال، جرّب تاني"); go.disabled = false; }
     AKDB.sync(); };
-  q.onclick = () => ticket(o.n);
   return el;
 }
 function draw(){
@@ -114,26 +115,27 @@ function draw(){
   $("sc").textContent = S.served;
   $("avg").textContent = S.times.length ? Math.max(1, Math.round(S.times.reduce((a, b) => a + b) / S.times.length)) + " د" : "—";
 }
-function ticket(n){
-  const url = new URL("customer.html?n=" + n, location.href).href, q = qrcode(0, "M");
+function ticket(){
+  const url = new URL("customer.html", location.href).href, q = qrcode(0, "M");
   q.addData(url); q.make();
   $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
-  $("tn").textContent = n; $("open").href = url; $("ticket").showModal();
+  $("open").href = url; $("ticket").showModal();
 }
 $("new").onclick = () => { $("num").value = ""; $("err").textContent = ""; $("entry").showModal(); $("num").focus(); };
 $("cancel").onclick = () => $("entry").close();
 $("num").oninput = () => { $("num").value = $("num").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); $("err").textContent = ""; };
 $("form").onsubmit = async e => { e.preventDefault(); const n = parseInt($("num").value, 10), btn = $("form").querySelector("button"); if (!n) return;
   btn.disabled = true;
-  try { await AKDB.add(n); $("entry").close(); ticket(n); AKDB.sync(); }
+  try { await AKDB.add(n); $("entry").close(); AKDB.sync(); }
   catch (x) { $("err").textContent = x.status === 409 ? "الرقم ده متسجل ولسه ما اتسلّمش" : "مفيش اتصال، جرّب تاني"; }
   btn.disabled = false; };
 $("print").onclick = () => {
   const line = (t, c, tag = "div") => { const e = document.createElement(tag); e.textContent = t; if (c) e.className = c; return e; };
   const code = document.createElement("div"); code.innerHTML = $("qr").innerHTML;
-  $("slip").replaceChildren(line(document.querySelector("header b").textContent, "", "b"), line("رقم طلبك"), line($("tn").textContent, "n"), code, line("امسح الكود وهنرن عليك لما طلبك يجهز"));
+  $("slip").replaceChildren(line(document.querySelector("header b").textContent, "", "b"), code, line("امسح الكود واكتب رقم طلبك اللي على الريسيت"), line("وهنرن عليك أول ما يجهز"));
   print();
 };
+$("place").onclick = ticket;
 $("close").onclick = () => $("ticket").close();
 addEventListener("storage", () => { load(); draw(); });
 load(); draw();
