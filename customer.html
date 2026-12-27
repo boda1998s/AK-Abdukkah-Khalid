@@ -175,7 +175,7 @@ if (DEMO) { const best = [[], [], [], [], []];
 <script>
 const $ = id => document.getElementById(id);
 let ctx, ringer, ready = false;
-const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); };
+const audio = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); };
 function tone(f, at = 0, len = .14){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+at;
   o.frequency.value=f; g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len); }
 function chime(){ if(muted) return; [784,988,1319].forEach((f,i)=>tone(f,i*.16,.22)); if(navigator.vibrate) navigator.vibrate([200,80,200]); }
