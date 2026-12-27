@@ -11,7 +11,7 @@ h1,h2{font-family:"Baloo Bhaijaan 2",sans-serif;margin:18px 0 6px}
 .card{background:#fff;border:3px solid #17181a;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 5px 0 #17181a}
 label{display:block;font-size:13px;font-weight:600;margin-top:10px}input,select{width:100%;font:inherit;border:2px solid #17181a;border-radius:12px;padding:10px;margin-top:4px;background:#fff;color:inherit}
 button,.btn{display:block;width:100%;font:700 15px "Readex Pro",sans-serif;border:3px solid #17181a;border-radius:14px;padding:11px;margin-top:12px;background:#2ED3B7;color:#17181a;cursor:pointer;text-align:center;text-decoration:none}
-.alt{background:#fff}.del{background:#fff;color:#b3261e;border-color:#b3261e}button:disabled{opacity:.5}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alt{background:#fff}.err{color:#b3261e;font-weight:700;margin-top:10px;text-align:center}.err:empty{display:none}.bad input{border-color:#b3261e}.del{background:#fff;color:#b3261e;border-color:#b3261e}button:disabled{opacity:.5}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #msg{color:#b3261e;font-weight:700;margin-top:10px;min-height:20px}small{color:#666}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;background:#D5F6F0;border-radius:20px;padding:3px 10px;white-space:nowrap}.tag.off{background:#f6d5d5}
 [hidden]{display:none!important}code{direction:ltr;unicode-bidi:embed;word-break:break-all;font-size:12px}
@@ -30,7 +30,14 @@ const say = e => $("#msg").textContent = !e ? "" : ERR[e.message] || (/password/
 const field = (n, label, type = "text", extra = "") => `<label>${label}<input name="${n}" type="${type}" required ${extra}></label>`;
 const userPass = field("u", "اسم المستخدم (إنجليزي)", "text", 'autocomplete="username" dir="ltr" autocapitalize="none"') + field("pw", "الباسورد (8 على الأقل)", "password", 'minlength="8" dir="ltr"');
 const placeFields = field("name", "اسم المطعم") + '<label>المدينة<input name="city"></label><label>الباقة<select name="plan">' + PLANS.map((p, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${p[0]} — ${p[1]} ج/شهر</option>`).join("") + "</select></label>";
-function form(f, run) { f.onsubmit = async e => { e.preventDefault(); say(); const b = f.querySelector("button"); b.disabled = true; try { await run(Object.fromEntries(new FormData(f)), f); } catch (x) { say(x); } b.disabled = false; }; }
+// رسالة الخطأ بتظهر تحت الزرار اللي اتداس عليه
+function form(f, run) {
+  const out = document.createElement("div"); out.className = "err"; out.setAttribute("role", "alert"); f.querySelector("button").after(out);
+  f.oninput = () => { out.textContent = ""; f.classList.remove("bad"); };
+  f.onsubmit = async e => { e.preventDefault(); say(); f.oninput(); const b = f.querySelector("button"); b.disabled = true;
+    try { await run(Object.fromEntries(new FormData(f)), f); }
+    catch (x) { say(x); out.textContent = "⚠️ " + $("#msg").textContent; say(); f.classList.add("bad"); out.scrollIntoView({ block: "nearest" }); }
+    b.disabled = false; }; }
 const status = p => p.blocked ? ["موقوف", 1] : p.paid_until && p.paid_until >= new Date().toISOString().slice(0, 10) ? ["مدفوع لحد " + p.paid_until, 0] : Date.parse(p.trial_ends) > Date.now() ? ["تجربة: باقي " + Math.ceil((Date.parse(p.trial_ends) - Date.now()) / 864e5) + " يوم", 0] : ["انتهى", 1];
 const tag = p => { const [t, off] = status(p); return `<span class="tag ${off ? "off" : ""}">${t}</span>`; };
 
