@@ -83,7 +83,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 #hello{position:fixed;inset:0;z-index:8;background:#231c22dd;display:grid;place-items:center;padding:24px}
 #hello>div{background:#fff;border-radius:30px;padding:26px 20px;text-align:center;max-width:320px}#hello em{font-style:normal;font-size:56px;display:block}#hello b{font-size:20px;display:block}
-#ask-n{margin-top:14px;font-weight:700}#num{width:100%;margin-top:6px;font:800 38px/1.4 ui-monospace,Consolas,monospace;text-align:center;border:3px solid var(--dark);border-radius:16px;color:var(--brand);background:#fff}#num::placeholder{font-size:16px;color:var(--muted)}
+#ask-n{margin-top:14px;font-weight:700}#nerr{color:#b3261e;margin-top:8px;font-size:14px}#nerr:empty{display:none}#num{width:100%;margin-top:6px;font:800 38px/1.4 ui-monospace,Consolas,monospace;text-align:center;border:3px solid var(--dark);border-radius:16px;color:var(--brand);background:#fff}#num::placeholder{font-size:16px;color:var(--muted)}
 #go{width:100%;margin-top:18px;padding:17px;font-size:21px;font-weight:800;border-radius:20px;background:var(--brand);color:#fff}
 #alarm{position:fixed;inset:0;z-index:7;background:#1d181c radial-gradient(#ffffff0a 1px,transparent 1.5px);background-size:9px 9px;color:#fff6ea;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;text-align:center;overflow-y:auto}
 #alarm .place{border:2px solid #fff6ea;border-radius:12px;padding:6px 16px;font-weight:700;transform:rotate(-2deg)}
@@ -159,7 +159,7 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
   <button id="ok">تمام، جاي أستلم</button>
   <small>التنبيه هيفضل يرنّ لحد ما تضغط</small>
 </div>
-<div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><form id="ask-n" hidden><label for="num">رقم طلبك كام؟</label><input id="num" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="من الريسيت"></form><button id="go">تابع طلبي</button></div></div>
+<div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><form id="ask-n" hidden><label for="num">رقم طلبك كام؟</label><input id="num" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="من الريسيت"><div id="nerr" role="alert"></div></form><button id="go">تابع طلبي</button></div></div>
 
 <script src="./lib/db.js"></script><script src="./pager/tenant.js"></script>
 <script src="./lib/games.js"></script>
@@ -185,9 +185,17 @@ const bell = () => { $("sound").textContent = muted ? "🔕" : "🔔"; $("sound"
 const unlock = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio(); } catch (e) {} };
 bell();
 $("sound").onclick = () => { unlock(); muted = !muted; bell(); if (!muted) tone(988); };
-$("go").onclick = () => { if (!N) { const n = parseInt($("num").value, 10); if (!n) return $("num").focus(); setOrder(n); } awake(); unlock(); tone(988); $("hello").remove(); };
+// في صفحة مطعم حقيقي: الرقم لازم يكون الكاشير سجّله
+const PLACE = DEMO ? "" : (PARAMS.get("p") || "").replace(/[^a-f0-9]/g, "").slice(0, 8);
+const nope = t => { $("nerr").textContent = t; $("num").focus(); };
+$("go").onclick = async () => { unlock(); if (!N) { const n = parseInt($("num").value, 10); if (!n) return $("num").focus();
+    if (PLACE) { $("go").disabled = true; $("nerr").textContent = "";
+      try { const d = await AKT.open("akp2_public", { p_code: PLACE }); if (!d?.orders.some(o => o.num === n && !o.done_at)) return nope("الرقم " + n + " مش متسجل. اتأكد من رقم الفاتورة أو استنى الكاشير يسجّله."); }
+      catch (e) { return nope("مفيش اتصال، جرّب تاني"); }
+      finally { $("go").disabled = false; } }
+    setOrder(n); } awake(); tone(988); $("hello").remove(); };
 $("ask-n").onsubmit = e => { e.preventDefault(); $("go").click(); };
-$("num").oninput = () => $("num").value = $("num").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
+$("num").oninput = () => ($("nerr").textContent = "", $("num").value = $("num").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""));
 addEventListener("pointerdown", unlock, { once: true });
 
 
