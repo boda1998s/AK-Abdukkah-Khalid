@@ -163,6 +163,15 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 
 <script src="./lib/db.js"></script>
 <script src="./lib/games.js"></script>
+<script src="./pager/live.js"></script>
+<script>
+// وضع التجربة بتاع الموقع: من غير قاعدة بيانات، والحالة جاية من كاشير الصفحة
+const PARAMS = new URLSearchParams(location.search), DEMO = PARAMS.has("demo"), EMBED = PARAMS.has("embed");
+let say = () => {};
+if (DEMO) { const best = [[], [], [], [], []];
+  Object.assign(AKDB, { start() {}, sync() {}, rate: async () => {}, cheer: async v => say({ t: "cheer", v }),
+    top: async g => [...best[g]], addScore: async (g, name, val) => { best[g] = [...best[g], { name, val }].sort((a, b) => b.val - a.val).slice(0, 5); } }); }
+</script>
 <script>
 const $ = id => document.getElementById(id);
 let ctx, ringer, ready = false;
@@ -253,7 +262,7 @@ let N = parseInt(new URLSearchParams(location.search).get("n"), 10) || 0;
 $("no").textContent = N || "؟"; $("ask-n").hidden = !!N;
 function setOrder(n) { N = n; $("no").textContent = n; history.replaceState(null, "", "?n=" + n); queue(); sync(); AKDB.sync(); } document.querySelector(".queue").setAttribute("aria-label", "دورك");
 // الطلبات اللي قبلك من الكاشير نفسه
-function queue() { try { const q = document.querySelector(".queue"), list = JSON.parse(localStorage.getItem("akp_live"))?.orders || [], me = list.findIndex(x => x.n === N);
+function queue() { if (DEMO) return; try { const q = document.querySelector(".queue"), list = JSON.parse(localStorage.getItem("akp_live"))?.orders || [], me = list.findIndex(x => x.n === N);
   q.querySelectorAll("div:not(.me)").forEach(x => x.remove());
   if (me > 0) list.slice(0, me).filter(x => !x.ready).slice(-3).forEach(x => { const d = document.createElement("div"), s = document.createElement("small"); s.textContent = x.n; d.append(s, "قبلك"); q.querySelector(".me").before(d); });
 } catch (e) {} }
@@ -264,10 +273,44 @@ addEventListener("akp-brand", e => { const t = AKDB.type(e.detail), m = e.detail
   type = t; if (!halt && $("win").hidden) idle();
   if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => c.querySelector("em").textContent = t.menu[i][0]); if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); });
 let myId;
-function sync() { if (!N) return; try { const list = JSON.parse(localStorage.getItem("akp_live"))?.orders, o = list?.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); else if (list && !ready) $("eta").textContent = o ? "سيب الصفحة مفتوحة علشان ترن" : "الرقم ده لسه ما اتسجلش عند الكاشير"; } catch (e) {} }
+function sync() { if (!N || DEMO) return; try { const list = JSON.parse(localStorage.getItem("akp_live"))?.orders, o = list?.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); else if (list && !ready) $("eta").textContent = o ? "سيب الصفحة مفتوحة علشان ترن" : "الرقم ده لسه ما اتسجلش عند الكاشير"; } catch (e) {} }
 addEventListener("storage", sync); addEventListener("akp", () => { sync(); queue(); }); AKDB.start();
 $("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
 [...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; if (myId) AKDB.rate(myId, [...$("faces").children].indexOf(b)).catch(() => $("ask").textContent = "معرفناش نبعت رأيك، جرّب تاني"); try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
+</script>
+<script>
+if (DEMO) {
+  const room = (PARAMS.get("demo") || "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+  let round = 0, status = "", kind = "", live = { send() {} };
+  say = p => EMBED ? parent.postMessage(p, location.origin) : live.send(p);
+  $("demo").hidden = true; $("change").hidden = true; $("ask-n").hidden = true;
+  function look(key) {
+    if (key === kind) return; kind = key;
+    const t = AKDB.type({ type: key }), name = (PARAMS.get("name") || "مطعم تجربة").slice(0, 30), color = PARAMS.get("color") || "";
+    document.querySelector("header b").textContent = name;
+    if (/^[0-9a-f]{6}$/i.test(color)) document.documentElement.style.setProperty("--brand", "#" + color);
+    document.querySelectorAll("[data-icon]").forEach(e => e.textContent = e.dataset.icon === "stamp" ? t.stamp : t.icon);
+    halt?.(); halt = null;
+    dispatchEvent(new CustomEvent("akp-brand", { detail: { type: key, prize: (PARAMS.get("prize") || "مشروب هدية").slice(0, 30), menu: t.menu.map(([, n, p]) => ({ name: n, price: p })) } }));
+    idle();
+  }
+  function reset() { clearInterval(ringer); ringer = 0; ready = false; cheered = false; $("sent").textContent = ""; document.body.classList.remove("ready"); $("alarm").hidden = true; document.body.style.overflow = "";
+    $("title").textContent = "بنحضّر طلبك…"; $("eta").textContent = "سيب الصفحة مفتوحة علشان ترن"; }
+  function state(m) {
+    const n = Math.max(1, Math.min(99999, Math.floor(+m.n) || 57)), st = ["prep", "ready", "coming", "done"].includes(m.st) ? m.st : "prep";
+    look(Object.hasOwn(AKDB.TYPES, m.type) ? m.type : "broast");
+    if (n === N && st === status) return;
+    const fresh = n !== N || st === "prep"; N = n; status = st; $("no").textContent = n;
+    if (fresh) reset();
+    if (st === "ready" && !ready) { myId = ++round + "-" + Date.now(); makeReady(); }
+    else if (st === "coming" || st === "done") { if (!ready) { myId = ++round + "-" + Date.now(); makeReady(); } if (!$("alarm").hidden) picked(); }
+  }
+  if (EMBED) { chime = () => {}; $("hello").remove(); addEventListener("message", e => { if (e.origin === location.origin && e.data?.t === "state") state(e.data); }); }
+  else if (room) live = AKLive(room, m => m?.t === "state" && state(m), () => live.send({ t: "hello" }));
+  $("ok").addEventListener("click", () => say({ t: "ack" }));
+  $("go")?.addEventListener("click", () => say({ t: "hello" }));
+  state({ n: 57, st: "prep", type: PARAMS.get("type") || "broast" }); say({ t: "hello" });
+}
 </script>
 </body>
 </html>
