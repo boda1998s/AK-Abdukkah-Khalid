@@ -84,6 +84,17 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 #hello{position:fixed;inset:0;z-index:8;background:#231c22dd;display:grid;place-items:center;padding:24px}
 #hello>div{background:#fff;border-radius:30px;padding:26px 20px;text-align:center;max-width:320px}#hello em{font-style:normal;font-size:56px;display:block}#hello b{font-size:20px;display:block}
 #go{width:100%;margin-top:18px;padding:17px;font-size:21px;font-weight:800;border-radius:20px;background:var(--brand);color:#fff}
+#alarm{position:fixed;inset:0;z-index:7;background:#1d181c radial-gradient(#ffffff0a 1px,transparent 1.5px);background-size:9px 9px;color:#fff6ea;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;text-align:center;overflow-y:auto}
+#alarm .place{border:2px solid #fff6ea;border-radius:12px;padding:6px 16px;font-weight:700;transform:rotate(-2deg)}
+.box{position:relative;background:var(--brand);border:3px solid #fff6ea;border-radius:34px;padding:18px 18px 12px;width:min(270px,70vw);margin:14px 0;box-shadow:8px 10px 0 #000;animation:buzz .9s infinite}
+.box svg{display:block;width:100%;background:#130f12;border-radius:18px;padding:10px}
+.box .keys i{background:#1d181c;border:3px solid #fff6ea;width:17px;height:17px}
+.box::before,.box::after{content:"";position:absolute;top:22%;bottom:22%;width:34px;border:5px solid #fff6ea55;border-radius:50%;animation:ring 1s ease-out infinite}
+.box::before{right:100%;margin-right:8px;border-color:transparent #fff6ea55 transparent transparent}.box::after{left:100%;margin-left:8px;border-color:transparent transparent transparent #fff6ea55}
+@keyframes ring{50%{opacity:.15}}
+#alarm h2{font-size:38px;font-weight:800}
+#ok{width:100%;max-width:340px;padding:18px;font-size:21px;font-weight:800;border-radius:18px;background:#fff6ea;color:#1d181c;box-shadow:5px 6px 0 var(--brand)}
+#alarm small{opacity:.7}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,6 +150,13 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 
 <div class="foot">AK PAGER<button id="demo">للتجربة: الطلب جهز</button></div>
 <div id="fx"></div>
+<div id="alarm" role="alertdialog" aria-modal="true" aria-labelledby="atitle" hidden>
+  <div class="place" id="place"></div>
+  <div class="box"><div id="dots"></div><div class="keys"><i></i><i></i><i></i></div></div>
+  <h2 id="atitle">طلبك جاهز!</h2><div>استلمه من الكاونتر</div>
+  <button id="ok">تمام، جاي أستلم</button>
+  <small>التنبيه هيفضل يرنّ لحد ما تضغط</small>
+</div>
 <div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><button id="go">تابع طلبي</button></div></div>
 
 <script src="./lib/db.js"></script>
@@ -156,7 +174,7 @@ const bell = () => { $("sound").textContent = muted ? "🔕" : "🔔"; $("sound"
 const unlock = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; audio(); } catch (e) {} };
 bell();
 $("sound").onclick = () => { unlock(); muted = !muted; bell(); if (!muted) tone(988); };
-$("go").onclick = () => { unlock(); tone(988); $("hello").remove(); };
+$("go").onclick = () => { awake(); unlock(); tone(988); $("hello").remove(); };
 addEventListener("pointerdown", unlock, { once: true });
 
 
@@ -194,11 +212,32 @@ $("msgs").append(...AKDB.CHEERS.map((m, i) => { const t = document.createElement
 document.querySelectorAll(".soc button").forEach(t => t.onclick = () => { const u = String(brand[t.dataset.s] || ""); if (u.startsWith("https://")) window.open(u, "_blank", "noopener"); else $("fmsg").textContent = "اللينك لسه ما اتضافش"; });
 idle(); board(); setInterval(board, 15000);
 
+// رقم الطلب بنقط منوّرة زي البيجر الحقيقي
+const FONT = ["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
+function dots(n){ const d = String(n), W = Math.max(11, d.length * 4 + 1), H = 9, off = Math.floor((W - (d.length * 4 - 1)) / 2);
+  let out = "";
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const cx = x - off, k = Math.floor(cx / 4), col = cx - k * 4, row = y - 2;
+    const on = cx >= 0 && k < d.length && col < 3 && row >= 0 && row < 5 && FONT[d[k]][row * 3 + col] === "1";
+    out += `<circle cx="${x + .5}" cy="${y + .5}" r=".34" fill="${on ? "#fff" : "#2b2529"}"/>`; }
+  $("dots").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d}">${out}</svg>`; }
+// الشاشة ما تنامش وإحنا مستنيين
+let lock;
+async function awake(){ try { lock = await navigator.wakeLock?.request("screen"); } catch (e) {} }
+addEventListener("visibilitychange", () => { if (document.hidden) return; awake(); if (ringer) { audio(); chime(); } });
+const picked = () => { clearInterval(ringer); ringer = 0; navigator.vibrate?.(0); $("alarm").hidden = true; document.body.style.overflow = "";
+  $("title").textContent = "بالهنا والشفا " + AKDB.icon(brand, "icon"); $("eta").textContent = "نشوفك قريب";
+  try { sessionStorage.setItem("akp_ack_" + N, myId || ""); } catch (e) {} };
+$("ok").onclick = () => { unlock(); picked(); };
 function makeReady() {
   if(ready) return; ready = true; audio(); stop();
    document.body.classList.add("ready");
-  $("title").textContent = "طلبك جاهز! 🎉"; $("eta").textContent = "دوس على البيجر لما تستلم";
-  chime(); ringer = setInterval(chime, 1800); scrollTo({top:0,behavior:"smooth"});
+  $("title").textContent = "طلبك جاهز! 🎉"; $("eta").textContent = "استلمه من الكاونتر";
+  scrollTo(0, 0);
+  let seen = false; try { seen = sessionStorage.getItem("akp_ack_" + N) === String(myId || ""); } catch (e) {}
+  if (seen) return picked();
+  dots(N); $("place").textContent = AKDB.icon(brand, "icon") + " " + document.querySelector("header b").textContent;
+  $("alarm").hidden = false; document.body.style.overflow = "hidden";
+  chime(); ringer = setInterval(chime, 1500);
   for(let i=0;i<90;i++){ const c=document.createElement("i"); c.style.cssText=`left:${Math.random()*100}%;background:${["#EC1924","#231c22","#f2b34c","#6fc3a0"][i%4]};animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.6}s`; $("fx").append(c); }
   setTimeout(()=>$("fx").replaceChildren(), 4500);
 }
@@ -220,7 +259,6 @@ addEventListener("akp-brand", e => { const t = AKDB.type(e.detail), m = e.detail
 let myId;
 function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); } catch (e) {} }
 addEventListener("storage", sync); addEventListener("akp", () => { sync(); queue(); }); AKDB.start();
-document.querySelector(".stage").onclick = () => { if(!ready) return; clearInterval(ringer); $("title").textContent="بالهنا والشفا " + AKDB.icon(JSON.parse(localStorage.getItem("akp_brand") || "{}"), "icon"); $("eta").textContent="نشوفك قريب"; };
 $("wallet").onclick = () => $("wallet").textContent = "قريبًا: ده نموذج تجريبي";
 [...$("faces").children].forEach(b => b.onclick = () => { [...$("faces").children].forEach(x=>x.classList.toggle("on",x===b)); $("ask").textContent="شكرًا لرأيك"; if (myId) AKDB.rate(myId, [...$("faces").children].indexOf(b)).catch(() => $("ask").textContent = "معرفناش نبعت رأيك، جرّب تاني"); try { const r = JSON.parse(localStorage.getItem("akp_rate")) || {}; r[N] = [...$("faces").children].indexOf(b); localStorage.setItem("akp_rate", JSON.stringify(r)); } catch (e) {} });
 </script>
