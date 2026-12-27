@@ -44,6 +44,16 @@ dialog button{background:var(--bg);color:var(--dark)}
 #num{width:100%;font:800 52px/1.3 ui-monospace,Consolas,monospace;text-align:center;border:3px solid var(--dark);border-radius:18px;margin-top:12px;color:var(--brand);background:#fff}
 #err{color:var(--brand);font-size:14px;min-height:22px;font-weight:700}
 #entry button.go{background:var(--brand);color:#fff}
+dialog #print{background:var(--brand);color:#fff}
+#slip{display:none}
+@media print{
+  @page{margin:0}
+  html,body{background:#fff;margin:0;padding:0;max-width:none}
+  body>*{display:none!important}
+  body>#slip{display:block!important;width:100%;max-width:72mm;margin:auto;padding:3mm 2mm 8mm;text-align:center;color:#000;font-size:13px}
+  #slip b{display:block;font-size:16px}#slip .n{font:800 46px/1.2 ui-monospace,Consolas,monospace}
+  #slip svg{display:block;width:46mm;height:46mm;margin:2mm auto}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -70,9 +80,11 @@ dialog button{background:var(--bg);color:var(--dark)}
   <div>رقم الطلب</div><div id="tn"></div><div class="tear"></div>
   <div id="qr"></div>
   <div>امسح الكود وتابع طلبك من موبايلك</div>
+  <button id="print">طباعة 🖨️</button>
   <a id="open" target="_blank" rel="opener">افتح شاشة الزبون</a>
   <button id="close">تمام</button>
 </dialog>
+<div id="slip"></div>
 <script src="./lib/qrcode.js"></script>
 <script src="./lib/db.js"></script>
 
@@ -116,6 +128,12 @@ $("form").onsubmit = async e => { e.preventDefault(); const n = parseInt($("num"
   try { await AKDB.add(n); $("entry").close(); ticket(n); AKDB.sync(); }
   catch (x) { $("err").textContent = x.status === 409 ? "الرقم ده متسجل ولسه ما اتسلّمش" : "مفيش اتصال، جرّب تاني"; }
   btn.disabled = false; };
+$("print").onclick = () => {
+  const line = (t, c, tag = "div") => { const e = document.createElement(tag); e.textContent = t; if (c) e.className = c; return e; };
+  const code = document.createElement("div"); code.innerHTML = $("qr").innerHTML;
+  $("slip").replaceChildren(line(document.querySelector("header b").textContent, "", "b"), line("رقم طلبك"), line($("tn").textContent, "n"), code, line("امسح الكود وهنرن عليك لما طلبك يجهز"));
+  print();
+};
 $("close").onclick = () => $("ticket").close();
 addEventListener("storage", () => { load(); draw(); });
 load(); draw();
