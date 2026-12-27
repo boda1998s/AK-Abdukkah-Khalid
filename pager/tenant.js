@@ -21,7 +21,8 @@ const AKT = (() => {
   }
   const rpc = async (fn, args) => req("/rest/v1/rpc/" + fn, args, await token());
   const open = (fn, args) => req("/rest/v1/rpc/" + fn, args);
-  return { login, signup, rpc, open, as: (s, fn, args) => req("/rest/v1/rpc/" + fn, args, s.token), use: put, logged: () => !!get(), logout: () => put(null) };
+  const push = async body => fetch(URL_ + "/functions/v1/akp-push", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + await token(), "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  return { login, signup, rpc, open, push, as: (s, fn, args) => req("/rest/v1/rpc/" + fn, args, s.token), use: put, logged: () => !!get(), logout: () => put(null) };
 })();
 
 (() => {
@@ -50,7 +51,39 @@ const AKT = (() => {
   async function start() {
     if (staff) { try { const me = await AKT.rpc("akp2_me"); if (me.place?.code !== code || (me.role !== "owner" && /owner\.html$/.test(location.pathname))) return location.replace("./pager/app.html"); brand(me.place.name, me.place.settings); } catch (e) {} }
     else AKDB.apply();
+    if (/cashier\.html$/.test(location.pathname)) AKT.push().catch(() => {});
     sync(); setInterval(sync, 3000); addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+  }
+  // إشعارات الزبون: بيتطلب الإذن لما يدوس «تابع طلبي»
+  if (/customer\.html$/.test(location.pathname) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window) {
+    let sent = 0, busy = false;
+    const bytes = k => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    async function subscribe() {
+      const n = parseInt(new URLSearchParams(location.search).get("n"), 10);
+      if (busy || !n || Notification.permission !== "granted") return;
+      busy = true;
+      try {
+        const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === n);
+        if (o && o.id !== sent) {
+          const key = await AKT.open("akp2_push_key");
+          if (key) {
+            const reg = await navigator.serviceWorker.register("./pager/push-sw.js");
+            if (!reg.active) await new Promise((ok, no) => { const w = reg.installing || reg.waiting; w.addEventListener("statechange", () => { if (w.state === "activated") ok(); if (w.state === "redundant") no(); }); });
+            const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
+            await AKT.open("akp2_subscribe", { p_code: code, p_id: o.id, p_sub: sub.toJSON(), p_url: location.pathname + location.search });
+            sent = o.id;
+          }
+        }
+        const e = document.getElementById("eta");
+        if (o && o.id === sent && !o.ready && e) e.textContent = "هيوصلك إشعار حتى لو قفلت الشاشة";
+      } catch (x) {}
+      busy = false;
+    }
+    addEventListener("DOMContentLoaded", () => {
+      document.getElementById("go")?.addEventListener("click", () => Notification.requestPermission().then(subscribe));
+      document.getElementById("ok")?.addEventListener("click", () => { if (sent) AKT.open("akp2_ack", { p_code: code, p_id: sent }).catch(() => {}); });
+    });
+    addEventListener("akp", () => setTimeout(subscribe));
   }
   const list = k => AKT.open("akp2_extras_list", { p_code: code, p_kind: k });
   addEventListener("DOMContentLoaded", () => { const d = document.getElementById("demo"); if (d) d.hidden = true;
@@ -63,7 +96,7 @@ const AKT = (() => {
     rate: (id, v) => AKT.open("akp2_rate", { p_code: code, p_id: id, p_v: v }),
     saveBrand: data => AKT.rpc("akp2_save", { p_settings: data }),
     add: n => AKT.rpc("akp2_add", { p_num: n }).catch(e => { if (e.message === "duplicate") e.status = 409; if (e.message === "expired") alert("الاشتراك انتهى، كلّم AK PAGER للتجديد"); throw e; }),
-    ready: id => AKT.rpc("akp2_mark", { p_id: id, p_what: "ready" }),
+    ready: id => AKT.rpc("akp2_mark", { p_id: id, p_what: "ready" }).then(() => { AKT.push({ order_id: id }).catch(() => {}); }),
     done: id => AKT.rpc("akp2_mark", { p_id: id, p_what: "done" }),
     link: page => new URL(page + "?p=" + code, location.href).href });
 })();
