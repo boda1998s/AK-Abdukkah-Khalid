@@ -11,7 +11,7 @@ h1,h2{font-family:"Baloo Bhaijaan 2",sans-serif;margin:18px 0 6px}
 .card{background:#fff;border:3px solid #17181a;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 5px 0 #17181a}
 label{display:block;font-size:13px;font-weight:600;margin-top:10px}input,select{width:100%;font:inherit;border:2px solid #17181a;border-radius:12px;padding:10px;margin-top:4px;background:#fff;color:inherit}
 button,.btn{display:block;width:100%;font:700 15px "Readex Pro",sans-serif;border:3px solid #17181a;border-radius:14px;padding:11px;margin-top:12px;background:#2ED3B7;color:#17181a;cursor:pointer;text-align:center;text-decoration:none}
-.alt{background:#fff}button:disabled{opacity:.5}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alt{background:#fff}.del{background:#fff;color:#b3261e;border-color:#b3261e}button:disabled{opacity:.5}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #msg{color:#b3261e;font-weight:700;margin-top:10px;min-height:20px}small{color:#666}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;background:#D5F6F0;border-radius:20px;padding:3px 10px;white-space:nowrap}.tag.off{background:#f6d5d5}
 [hidden]{display:none!important}code{direction:ltr;unicode-bidi:embed;word-break:break-all;font-size:12px}
@@ -52,9 +52,13 @@ async function admin() {
   const list = await AKT.rpc("akp2_admin_list"), active = list.filter(p => p.active), paid = active.filter(p => status(p)[0].startsWith("مدفوع"));
   view.innerHTML = `<h1>لوحتك الرئيسية</h1><div class="card"><div class="row"><span>المطاعم</span><b>${list.length}</b></div><div class="row"><span>شغالين</span><b>${active.length}</b></div><div class="row"><span>دخل الشهر من المدفوعين</span><b>${paid.reduce((s, p) => s + PLANS[p.plan][1], 0)} ج</b></div></div>
   <div id="list">${list.map(p => `<div class="card" data-id="${p.id}"><div class="row"><b>${esc(p.name)}</b>${tag(p)}</div><small>${esc(p.city)} · ${PLANS[p.plan][0]} ${PLANS[p.plan][1]} ج · ${p.orders} طلب الشهر ده</small>
-  <div class="two"><button data-m="1">دفع شهر</button><button data-m="12">دفع سنة</button></div><button class="alt" data-b="${!p.blocked}">${p.blocked ? "شغّله تاني" : "وقّفه"}</button></div>`).join("") || '<div class="card">لسه مفيش مطاعم</div>'}</div>
+  <div class="two"><button data-m="1">دفع شهر</button><button data-m="12">دفع سنة</button></div><button class="alt" data-b="${!p.blocked}">${p.blocked ? "شغّله تاني" : "وقّفه"}</button><button class="del" data-del="${esc(p.name)}">مسح نهائي</button></div>`).join("") || '<div class="card">لسه مفيش مطاعم</div>'}</div>
   <form class="card" id="add"><h2>ضيف مطعم</h2>${placeFields}${userPass}<button>ضيف (تجربة 7 أيام)</button></form>`;
   $("#list").onclick = async e => { const b = e.target.closest("button"); if (!b) return;
+    const id = b.closest("[data-id]").dataset.id;
+    if (b.dataset.del !== undefined) {
+      if (!confirm("هتمسح «" + b.dataset.del + "» بكل طلباته وحسابات صاحبه والكاشير. مفيش رجوع. متأكد؟")) return; b.disabled = true;
+      try { await AKT.rpc("akp2_admin_delete", { p_id: id }); await admin(); } catch (x) { say(x); b.disabled = false; } return; }
     if (!confirm(b.dataset.m ? "تأكيد تسجيل الدفع؟" : "تأكيد؟")) return; b.disabled = true;
     try { await AKT.rpc("akp2_admin_set", { p_id: b.closest("[data-id]").dataset.id, p_plan: null, p_months: +b.dataset.m || 0, p_blocked: b.dataset.b ? b.dataset.b === "true" : null }); await admin(); } catch (x) { say(x); } };
   form($("#add"), async d => { const s = await AKT.signup(d.u, d.pw); await AKT.as(s, "akp2_create_place", { p_name: d.name, p_city: d.city, p_plan: +d.plan }); await admin(); });
