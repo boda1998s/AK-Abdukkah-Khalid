@@ -37,16 +37,40 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 .queue{display:flex;justify-content:center;gap:8px;margin-top:18px}
 .queue div{background:#fff;border-radius:14px;padding:8px 16px;text-align:center;font-weight:800;color:var(--muted)}.queue small{display:block;font-size:18px}
 .queue .me{background:var(--dark);color:#fff;transform:rotate(-4deg)}
-.ready .queue,.ready #game{display:none}
+.ready .queue,.ready #fun{display:none}
 .card{background:#fff;border-radius:24px;padding:16px;margin-top:14px;box-shadow:0 6px 0 #0000000f}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.row span{color:var(--muted);font-size:13px}
 .pass{background:var(--dark);color:#fff;transform:rotate(-1.5deg)}.pass .row span{color:#ffffffa6}
 .stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed #ffffff4d;display:grid;place-items:center;font-style:normal;font-size:20px}
 .stamps i.f{border:0;background:var(--brand);transform:rotate(-12deg)}
-#field{position:relative;height:130px;border-radius:18px;background:var(--bg);overflow:hidden;touch-action:manipulation}
-#field button{position:absolute;font-size:30px;padding:8px;line-height:1}
-#field p{position:absolute;inset:auto 0 8px;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+#pick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
+#pick button{background:var(--bg);border-radius:14px;padding:6px 0;font-size:20px;border:3px solid transparent}#pick span{display:block;font-size:11px;font-weight:700}
+#pick button[aria-pressed=true]{border-color:var(--brand);background:#fff}
+#field{position:relative;height:290px;border-radius:18px;background:var(--bg);overflow:hidden;touch-action:none;user-select:none}
+#arena{position:absolute;inset:0}#arena canvas{display:block;width:100%;height:100%}
+#arena .prey{position:absolute;font-size:34px;padding:8px;line-height:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;height:100%;padding:8px}
+.cards button{background:var(--brand);color:#fff;border-radius:14px;font-size:28px;font-weight:800}.cards button.up{background:#fff;color:var(--dark)}
+.keys2{position:absolute;bottom:6px;inset-inline:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.keys2 button{height:44px;border-radius:12px;background:var(--dark);color:#fff;font-size:18px}
+.view{position:absolute;inset:6px 6px 56px}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+#over p{color:var(--muted);font-size:14px}#play{width:160px;padding:13px;font-size:17px;font-weight:800;border-radius:16px;background:var(--brand);color:#fff}
+[hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.tabs button{background:var(--bg);border-radius:16px;padding:8px 2px;font-size:22px;border:3px solid transparent}.tabs span{display:block;font-size:12px;font-weight:700}
+.tabs button[aria-selected=true]{border-color:var(--brand);background:#fff}
+#win{display:flex;gap:8px;margin-top:10px}#win input{flex:1;min-width:0;font:inherit;border:2px solid #e4dbcf;border-radius:14px;padding:10px}
+#win button,.soc button,#msgs button,#phrases button{border-radius:14px;padding:11px;font-weight:700;background:var(--bg)}
+#win button{background:var(--brand);color:#fff;padding-inline:20px}
+.board{margin-top:14px;text-align:center}.board ol{list-style:none;padding:0}
+.board li{display:flex;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 12px;margin-top:6px}.board li:first-child{background:var(--dark);color:#fff}
+#phrases,#msgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#phrases button{border:3px solid transparent;font-size:19px;line-height:2}#phrase{display:block;font-size:19px;line-height:2}#phrases button[aria-pressed=true]{border-color:var(--brand);background:#fff}
+#tasbih{display:block;width:170px;height:170px;border-radius:50%;margin:16px auto 6px;background:var(--brand);color:#fff;box-shadow:0 8px 0 color-mix(in srgb,var(--brand),#000 35%);user-select:none;touch-action:manipulation}
+#tasbih:active{transform:translateY(4px)}#tasbih b{display:block;font-size:56px}
+.link{display:block;margin:12px auto 0;text-decoration:underline;color:var(--muted);font-size:13px}
+.soc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .menu{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .menu div{flex:0 0 112px;background:var(--bg);border-radius:18px;padding:14px;text-align:center}
 .menu em{font-style:normal;font-size:36px;display:block}.menu b{display:block;color:var(--brand)}
@@ -80,9 +104,26 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
   <div class="faces" id="faces"><button aria-label="وحشة">😕</button><button aria-label="كويسة">🙂</button><button aria-label="ممتازة">🤩</button></div>
 </section>
 
-<section class="card" id="game">
-  <div class="row"><b id="gtitle">صيد الكتكوت</b><span>النقط: <b id="score">0</b></span></div>
-  <div id="field"><p id="ghint">دوس على الكتكوت قبل ما يهرب</p></div>
+<section class="card" id="fun">
+  <div class="tabs" role="tablist"><button role="tab" data-t="game" aria-selected="true">🎮<span>اتسلّى</span></button><button role="tab" data-t="dhikr" aria-selected="false">📿<span>اذكر اللَّه</span></button><button role="tab" data-t="cheer" aria-selected="false">💪<span>شجّع الفريق</span></button></div>
+  <div id="game">
+    <div id="pick" role="group" aria-label="اختار لعبة"></div>
+    <div class="row"><b id="gtitle">صيد الكتكوت</b><span><span id="info"></span> · النقط: <b id="score">0</b></span></div>
+    <div id="field"><div id="arena"></div><div id="over"><p id="ghint">دوس على الكتكوت قبل ما يهرب</p><button id="play">ابدأ اللعب</button></div></div>
+    <form id="win" hidden><input id="nick" maxlength="12" placeholder="اسمك في لوحة الأبطال" aria-label="اسمك" required autocomplete="off"><button>سجّل</button></form>
+    <div class="board"><b>🏆 أبطال النهارده</b><div class="sub" id="prize"></div><ol id="top"></ol><div class="sub" id="bmsg">لسه مفيش أبطال، ابدأ إنت</div></div>
+  </div>
+  <div id="dhikr" hidden>
+    <div id="phrases"></div>
+    <button id="tasbih" aria-label="سبّح"><b id="count">0</b><span id="phrase">سُبْحَانَ اللَّهِ</span></button>
+    <button class="link" id="zero">ابدأ من الأول</button>
+  </div>
+  <div id="cheer" hidden><div class="sub">رسالتك هتظهر على شاشة الكاشير</div><div id="msgs"></div><div class="sub" id="sent" role="status"></div></div>
+</section>
+
+<section class="card" id="follow">
+  <div class="row"><b>تابعنا</b><span id="fmsg"></span></div>
+  <div class="soc"><button data-s="fb">فيسبوك</button><button data-s="ig">إنستجرام</button><button data-s="tt">تيك توك</button></div>
 </section>
 
 <section class="card pass">
@@ -101,9 +142,10 @@ h1{text-align:center;font-size:30px;margin-top:30px;font-weight:800}.ready h1{co
 <div id="hello" role="dialog" aria-modal="true"><div><em>🔔</em><b>هنرن عليك أول ما طلبك يجهز</b><button id="go">تابع طلبي</button></div></div>
 
 <script src="./lib/db.js"></script>
+<script src="./lib/games.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let ctx, ringer, score = 0, ready = false;
+let ctx, ringer, ready = false;
 const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); };
 function tone(f, at = 0, len = .14){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+at;
   o.frequency.value=f; g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len); }
@@ -118,13 +160,42 @@ $("go").onclick = () => { unlock(); tone(988); $("hello").remove(); };
 addEventListener("pointerdown", unlock, { once: true });
 
 
-const bean = document.createElement("button"); bean.textContent="🐥"; bean.setAttribute("aria-label","كتكوت"); $("field").append(bean);
-function hop(){ bean.style.right = Math.random()*82+"%"; bean.style.top = Math.random()*60+"%"; }
-bean.onpointerdown = () => { audio(); $("ghint").hidden = true; $("score").textContent = ++score; tone(1400+score*30,0,.06); hop(); };
-hop(); const hopper = setInterval(hop, 1100);
+let score = 0, game = 0, halt, type = null, brand = {};
+const hintFor = i => i ? AKGAMES[i].hint : (type || AKDB.TYPES.broast).hint;
+const nameFor = i => i ? AKGAMES[i].name : (type || AKDB.TYPES.broast).title;
+function idle(){ $("arena").replaceChildren(); $("over").hidden = false; $("win").hidden = true; score = 0; $("score").textContent = 0; $("info").textContent = "";
+  $("gtitle").textContent = nameFor(game); $("ghint").textContent = hintFor(game); $("play").textContent = "ابدأ اللعب";
+  $("prize").textContent = !game && brand.prize ? "جايزة الأول: " + brand.prize : ""; }
+function stop(){ halt?.(); halt = null; }
+$("play").onclick = () => { unlock(); stop(); $("over").hidden = true; $("win").hidden = true; $("arena").replaceChildren(); score = 0; $("score").textContent = 0; $("info").textContent = "";
+  halt = AKGAMES[game].play($("arena"), { type: type || AKDB.TYPES.broast, beep: f => tone(f, 0, .06),
+    set: (v, info) => { $("score").textContent = score = v; if (info !== undefined) $("info").textContent = info; },
+    over: v => { stop(); $("score").textContent = score = v; $("over").hidden = false; $("ghint").textContent = "نقطك: " + v; $("play").textContent = "العب تاني"; $("win").hidden = !v; } }); };
+$("pick").append(...AKGAMES.map((g, i) => { const t = document.createElement("button"), n = document.createElement("span"); n.textContent = g.name; t.append(g.icon, n); t.setAttribute("aria-pressed", !i);
+  t.onclick = () => { stop(); game = i; [...$("pick").children].forEach(x => x.setAttribute("aria-pressed", x === t)); idle(); board(); }; return t; }));
+function board(){ const g = game; $("bmsg").textContent = "لسه مفيش أبطال، ابدأ إنت";
+  AKDB.top(g).then(rows => { if (g !== game) return; $("bmsg").hidden = rows.length > 0; $("top").replaceChildren(...rows.map((r, i) => { const li = document.createElement("li"), n = document.createElement("span"), v = document.createElement("b"); n.textContent = ["🥇","🥈","🥉"][i] ?? i + 1; n.append(" " + r.name); v.textContent = r.val; li.append(n, v); return li; })); }).catch(() => { $("bmsg").hidden = false; $("bmsg").textContent = "اللوحة مش متاحة دلوقتي"; }); }
+try { $("nick").value = localStorage.getItem("akp_nick") || ""; } catch (e) {}
+$("win").onsubmit = async e => { e.preventDefault(); const name = $("nick").value.trim(); if (!name) return; const btn = $("win").querySelector("button"); btn.disabled = true;
+  try { await AKDB.addScore(game, name, Math.min(score, 300)); $("win").hidden = true; try { localStorage.setItem("akp_nick", name); } catch (x) {} board(); }
+  catch (x) { $("bmsg").hidden = false; $("bmsg").textContent = "معرفناش نسجّل، جرّب تاني"; }
+  btn.disabled = false; };
+document.querySelectorAll(".tabs button").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs button").forEach(x => { x.setAttribute("aria-selected", x === t); $(x.dataset.t).hidden = x !== t; }); if (t.dataset.t !== "game" && halt) { stop(); idle(); } });
+// السبحة
+const PHRASES = ["سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "لَا إِلَٰهَ إِلَّا اللَّهُ"];
+let count = 0;
+$("phrases").append(...PHRASES.map((p, i) => { const t = document.createElement("button"); t.textContent = p; t.setAttribute("aria-pressed", !i); t.onclick = () => { [...$("phrases").children].forEach(x => x.setAttribute("aria-pressed", x === t)); $("phrase").textContent = p; $("count").textContent = count = 0; }; return t; }));
+$("tasbih").onclick = () => { $("count").textContent = ++count; if (navigator.vibrate) navigator.vibrate(15); };
+$("zero").onclick = () => $("count").textContent = count = 0;
+// تشجيع الفريق: رسالة واحدة لكل طلب
+let cheered = false;
+$("msgs").append(...AKDB.CHEERS.map((m, i) => { const t = document.createElement("button"); t.textContent = m; t.onclick = async () => { if (cheered) return; cheered = true;
+  try { await AKDB.cheer(i); $("sent").textContent = "وصلت للفريق ✓"; } catch (e) { cheered = false; $("sent").textContent = "معرفناش نبعت، جرّب تاني"; } }; return t; }));
+document.querySelectorAll(".soc button").forEach(t => t.onclick = () => { const u = String(brand[t.dataset.s] || ""); if (u.startsWith("https://")) window.open(u, "_blank", "noopener"); else $("fmsg").textContent = "اللينك لسه ما اتضافش"; });
+idle(); board(); setInterval(board, 15000);
 
 function makeReady() {
-  if(ready) return; ready = true; audio(); clearInterval(hopper);
+  if(ready) return; ready = true; audio(); stop();
    document.body.classList.add("ready");
   $("title").textContent = "طلبك جاهز! 🎉"; $("eta").textContent = "دوس على البيجر لما تستلم";
   chime(); ringer = setInterval(chime, 1800); scrollTo({top:0,behavior:"smooth"});
@@ -141,9 +212,10 @@ function queue() { try { const q = document.querySelector(".queue"), list = JSON
   if (me > 0) list.slice(0, me).filter(x => !x.ready).slice(-3).forEach(x => { const d = document.createElement("div"), s = document.createElement("small"); s.textContent = x.n; d.append(s, "قبلك"); q.querySelector(".me").before(d); });
 } catch (e) {} }
 queue(); addEventListener("storage", queue);
-addEventListener("akp-brand", e => { const t = AKDB.type(e.detail), m = e.detail.menu;
+addEventListener("akp-brand", e => { const t = AKDB.type(e.detail), m = e.detail.menu; brand = e.detail;
+
   $("sub").textContent = t.label + " · نموذج";
-  bean.textContent = t.game; bean.setAttribute("aria-label", t.title); $("gtitle").textContent = t.title; $("ghint").textContent = t.hint;
+  type = t; if (!halt && $("win").hidden) idle();
   if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => c.querySelector("em").textContent = t.menu[i][0]); if (Array.isArray(m)) [...$("menu").children].forEach((c, i) => { if (!m[i]) return; c.childNodes[1].textContent = m[i].name; c.querySelector("b").textContent = m[i].price + " ج"; }); });
 let myId;
 function sync() { try { const o = JSON.parse(localStorage.getItem("akp_live"))?.orders.find(x => x.n === N); if (o?.id) myId = o.id; if (o?.ready) makeReady(); } catch (e) {} }

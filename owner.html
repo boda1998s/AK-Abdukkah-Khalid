@@ -53,6 +53,10 @@ input[type=color]{height:52px;padding:4px}
   <label>علامة كارت الأختام</label><div class="pick" data-k="stamp"></div>
   <label for="color">اللون</label><input id="color" type="color">
   <label for="logo">اللوجو</label><input id="logo" type="file" accept="image/*">
+  <label for="prize">جايزة بطل النهارده في اللعبة</label><input id="prize" maxlength="40" placeholder="مثلًا: آيس كوفي هدية">
+  <label for="fb">لينك فيسبوك</label><input id="fb" type="url" dir="ltr" placeholder="https://">
+  <label for="ig">لينك إنستجرام</label><input id="ig" type="url" dir="ltr" placeholder="https://">
+  <label for="tt">لينك تيك توك</label><input id="tt" type="url" dir="ltr" placeholder="https://">
   <label>المنيو (الاسم والسعر)</label><div id="items"></div>
   <button id="save">حفظ</button>
 </form>
@@ -83,18 +87,20 @@ function bars(h) {
   $("bars").innerHTML = k.length ? k.map(x => `<div>${h[x]}<i style="height:${h[x] / max * 70}px"></i>${x % 12 || 12}${x < 12 ? "ص" : "م"}</div>`).join("") : '<div>لسه مفيش طلبات النهارده</div>';
 }
 let dirty = false;
+const EXTRA = ["prize", "fb", "ig", "tt"], extra = () => Object.fromEntries(EXTRA.map(k => [k, $(k).value.trim()]));
 function fill() {
   $("name").value = B.name || "مطعم تجربة"; $("color").value = B.color || "#ec1924";
+  EXTRA.forEach(k => $(k).value = B[k] || "");
   $("items").replaceChildren(...AKDB.type(B).menu.map(([, n, p], i) => { const d = document.createElement("div"); d.className = "item"; d.innerHTML = '<input aria-label="اسم الصنف" maxlength="24"><input aria-label="السعر" type="number" min="0">'; d.children[0].value = B.menu?.[i]?.name ?? n; d.children[1].value = B.menu?.[i]?.price ?? p; return d; }));
   $("types").replaceChildren(...Object.entries(AKDB.TYPES).map(([k, v]) => { const t = document.createElement("button"); t.type = "button"; t.textContent = v.icon + " " + v.label; t.setAttribute("aria-pressed", AKDB.type(B) === v);
-    t.onclick = () => { B = { ...B, name: $("name").value.trim(), color: $("color").value, type: k, icon: v.icon, stamp: v.stamp, menu: v.menu.map(([, name, price]) => ({ name, price })) }; dirty = true; fill(); $("save").textContent = "حفظ"; }; return t; }));
+    t.onclick = () => { B = { ...B, ...extra(), name: $("name").value.trim(), color: $("color").value, type: k, icon: v.icon, stamp: v.stamp, menu: v.menu.map(([, name, price]) => ({ name, price })) }; dirty = true; fill(); $("save").textContent = "حفظ"; }; return t; }));
   document.querySelectorAll(".pick").forEach(box => box.replaceChildren(...AKDB.ICONS.map(ic => { const t = document.createElement("button"); t.type = "button"; t.textContent = ic; t.setAttribute("aria-pressed", AKDB.icon(B, box.dataset.k) === ic);
     t.onclick = () => { B[box.dataset.k] = ic; dirty = true; [...box.children].forEach(x => x.setAttribute("aria-pressed", x === t)); $("save").textContent = "حفظ"; }; return t; })));
 }
 $("form").oninput = () => { dirty = true; $("save").textContent = "حفظ"; };
 addEventListener("akp-brand", e => { if (dirty) return; B = e.detail; brand(); fill(); });
 $("logo").onchange = () => { const f = $("logo").files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128); B.logo = c.toDataURL("image/png"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); };
-$("form").onsubmit = async e => { e.preventDefault(); B = { ...B, name: $("name").value.trim(), color: $("color").value, menu: [...$("items").children].map(d => ({ name: d.children[0].value.trim(), price: +d.children[1].value })) };
+$("form").onsubmit = async e => { e.preventDefault(); B = { ...B, ...extra(), name: $("name").value.trim(), color: $("color").value, menu: [...$("items").children].map(d => ({ name: d.children[0].value.trim(), price: +d.children[1].value })) };
   $("save").textContent = "بيتحفظ…";
   try { localStorage.setItem("akp_brand", JSON.stringify(B)); await AKDB.saveBrand(B); dirty = false; $("save").textContent = "اتحفظ ✓"; } catch (x) { $("save").textContent = "معرفتش أحفظ، جرّب تاني"; } brand(); };
 addEventListener("storage", draw); addEventListener("akp", draw); brand(); fill(); draw(); AKDB.start();

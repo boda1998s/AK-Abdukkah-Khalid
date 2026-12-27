@@ -16,6 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
 .stat{background:#fff;color:var(--muted);border-radius:16px;padding:8px 12px;text-align:center;font-size:12px}.stat b{display:block;font-size:20px;color:var(--dark)}
 h2{font-size:18px;margin:22px 4px 12px}
+#fans div{background:#fff;border-radius:16px;padding:10px 14px;margin-top:8px;text-align:center;font-weight:700}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;min-height:80px}
 .empty{color:var(--muted);font-size:14px;grid-column:1/-1;align-self:center;text-align:center;border:2px dashed #ddd3c6;border-radius:22px;padding:24px}
 .dev{position:relative;background:var(--dark);border-radius:30px;padding:12px;text-align:center;box-shadow:0 7px 0 #0f0b0e;animation:in .5s cubic-bezier(.3,1.5,.5,1)}
@@ -52,6 +53,7 @@ dialog button{background:var(--bg);color:var(--dark)}
   <div style="display:flex;gap:8px"><div class="stat"><b id="sc">0</b>اتسلّم</div><div class="stat"><b id="avg">—</b>متوسط التحضير</div></div>
 </header>
 <div id="off" role="alert" hidden style="color:var(--brand);font-weight:700;text-align:center;margin-top:12px">مفيش اتصال بقاعدة البيانات</div>
+<div id="fans" role="status"></div>
 <h2><span data-icon="icon">🍗</span> بيتحضّر</h2><div class="shelf" id="prep"></div>
 <h2>🔔 جاهز للاستلام</h2><div class="shelf" id="done"></div>
 <button id="new">＋ طلب جديد</button>
@@ -120,6 +122,9 @@ load(); draw();
 addEventListener("akp", () => { $("off").hidden = true; load(); draw(); });
 addEventListener("akp-offline", () => $("off").hidden = false);
 AKDB.start();
+function fans(){ Promise.all([AKDB.cheers(), AKDB.top(0)]).then(([c, t]) => { const line = x => { const d = document.createElement("div"); d.textContent = x; return d; };
+  $("fans").replaceChildren(...c.slice(0, 1).map(x => line("💬 من زبون: " + (AKDB.CHEERS[x.val] || ""))), ...t.slice(0, 1).map(x => line("🏆 بطل الصيد النهارده: " + x.name + " (" + x.val + ")"))); }).catch(() => {}); }
+fans(); setInterval(fans, 5000);
 </script>
 </body>
 </html>
